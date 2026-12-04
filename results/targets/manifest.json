@@ -1,0 +1,21 @@
+{
+  "stage": "target_prep",
+  "timestamp_utc": "2026-12-04T04:08:49+00:00",
+  "git_sha": "d0564dfa6fed1a9fbd1a9051223e1a3ea2e4f3ac",
+  "seed": null,
+  "wall_time_s": 0.2,
+  "python": "3.12.9",
+  "rdkit": "2026.09.3",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "n_targets": 5,
+  "padding_A": 8.0,
+  "min_box_A": 26.0,
+  "input_sha256": {
+    "1EQG": "f404d86909b4ec087298919479afce8a0623a889d0d1b9c3b528378acd3d2f46",
+    "3LN1": "0276c4466dd9b4d0a23439c7432f789ec8e4d983d7cc7a50cfaaf1c35fa05262",
+    "1OG5": "4489db36e996f87efbb83f6d2ce89b5bd820b6b6a3a5f828cb2bfe677847b0e5",
+    "2BXD": "adcb2c5ca0d169e6dc563fd9105ad34cfc351a8f24422456f21aabcb9f3994a5",
+    "1SA0": "97ceed02823a4ee49c8305208b95bdb34da0af78c4a447ccd0a9d836c2511000"
+  }
+}

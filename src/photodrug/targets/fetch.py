@@ -38,7 +38,9 @@ def pdb_path(data_dir: Path, pdb_id: str) -> Path:
     return data_dir / pdb_id / f"{pdb_id}.pdb"
 
 
-def fetch_pdb(pdb_id: str, data_dir: Path, *, force: bool = False, timeout: float = 60) -> FetchRecord:
+def fetch_pdb(
+    pdb_id: str, data_dir: Path, *, force: bool = False, timeout: float = 60
+) -> FetchRecord:
     """Download ``pdb_id`` unless it is already present. Sends no identifying information."""
     path = pdb_path(data_dir, pdb_id)
     url = URL.format(pdb_id=pdb_id.upper())

@@ -1,18 +1,64 @@
-# Docking targets. Every entry is an experimental PDB structure; pocket and receptor fields are
-# filled in after inspecting the structure (scripts/inspect_pdb.py), never guessed.
+# Docking targets. Every entry is an experimental PDB structure. The pocket, chain and cofactor
+# fields come from inspecting the files (scripts/inspect_pdb.py), not from memory.
+#
+#   pocket_ligand   the co-crystal ligand that defines the docking box (copy used for the site).
+#                   `smiles` is the RCSB chemical-component SMILES_stereo for that ligand; it supplies
+#                   the bond orders and stereochemistry PDB coordinates lack, for redocking.
+#   receptor_chains chains kept in the cleaned receptor (every chain with residues within 5 A of
+#                   the ligand; for tubulin that is the alpha/beta interface, chains A and B)
+#   keep_hetero     non-water hetero groups kept in the receptor. Anything else is dropped; the
+#                   prep script warns about any dropped group within 8 A of the ligand.
 targets:
   - pdb_id: 1EQG
     label: COX-1
-    species: ovine   # not human
+    species: ovine  # not human
+    pocket_ligand: {resname: IBP, chain: A, resseq: 701, smiles: "CC(C)Cc1ccc(cc1)[C@H](C)C(=O)O"}
+    receptor_chains: [A]
+    keep_hetero: []
+    notes: >
+      Ibuprofen site. Heme is 9.4 A from the ligand and not part of the channel, so it is dropped.
+      Detergent BOG A802 sits 5.5 A from the ligand; it is a crystallisation artefact and is
+      deliberately excluded.
+
   - pdb_id: 3LN1
     label: COX-2
     species: murine  # not human
+    pocket_ligand: {resname: CEL, chain: A, resseq: 682, smiles: "Cc1ccc(cc1)c2cc(nn2c3ccc(cc3)S(=O)(=O)N)C(F)(F)F"}
+    receptor_chains: [A]
+    keep_hetero: []
+    notes: Celecoxib site, chain A of four. Heme is 8.7 A from the ligand and is dropped.
+
   - pdb_id: 1OG5
     label: CYP2C9
     species: human
+    pocket_ligand: {resname: SWF, chain: A, resseq: 502, smiles: "CC(=O)C[C@@H](c1ccccc1)C2=C(c3ccccc3OC2=O)O"}  # S-warfarin
+    receptor_chains: [A]
+    keep_hetero: [HEC]
+    notes: >
+      Heme (HEC) is 6.5 A from S-warfarin and forms the floor of the site, so it is kept. Vina
+      accepts it (iron typed Fe) and S-warfarin redocks to 1.0 A, but Vina has no metal-
+      coordination term, so do not trust scores for ligands that would bind the iron.
+
   - pdb_id: 2BXD
     label: HSA
     species: human
+    pocket_ligand: {resname: RWF, chain: A, resseq: 2001, smiles: "CC(=O)C[C@H](c1ccccc1)C2=C(c3ccccc3OC2=O)O"}  # R-warfarin
+    receptor_chains: [A]
+    keep_hetero: []
+    notes: >
+      R-warfarin (RWF), not S. Warfarin site (Sudlow site I). No water in the entry; resolution
+      3.05 A is the weakest of the five besides tubulin.
+
   - pdb_id: 1SA0
     label: tubulin
-    species: bovine/rat (check header)
+    species: bovine (tubulin), rat (stathmin)
+    pocket_ligand: {resname: CN2, chain: B, resseq: 700, smiles: "COc1cc2c(c(c1OC)OC)C3=CC=C(C(=O)C=C3[C@H](CC2)NC(=O)CS)OC"}
+    receptor_chains: [A, B]
+    keep_hetero: []
+    notes: >
+      CN2 is 2-mercapto-N-(tetramethoxy-benzo[a]heptalenyl)acetamide, a colchicine derivative, so
+      this is colchicine-site chemistry but not colchicine itself. Site is at the alpha/beta
+      interface (contacts from chains A and B). GTP A600 is 6.7 A away and is dropped. Not a known
+      pyrazolone target (it came from the first proposal draft, not the brief). Kept on purpose as
+      an out-of-distribution, negative-control site. It fails the redocking control (top pose
+      10.3 A off), so its scores are not evidence of anything and are not to be diagnosed further.

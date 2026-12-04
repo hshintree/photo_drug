@@ -1,0 +1,23 @@
+# Docking toolchain: AutoDock Vina 1.2.7 + Meeko. Separate from the project's uv venv because PyPI
+# has no macOS wheels for `vina`; conda-forge ships a prebuilt arm64 build.
+#
+#   conda env create -f envs/docking.yml
+#
+# The project talks to this env only through files and a subprocess (see photodrug.docking), so the
+# two RDKit versions never meet in one process.
+name: vina
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scipy
+  - gemmi
+  - rdkit
+  - vina=1.2.7
+  - pip
+  - pip:
+      # The conda-forge meeko 0.6.0 build ships without meeko/data/params and cannot prepare
+      # anything. The PyPI wheel is complete. Its code needs scipy and gemmi (listed above) even
+      # though the wheel does not declare them.
+      - meeko==0.8.0

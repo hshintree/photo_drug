@@ -1,0 +1,26 @@
+{
+  "stage": "redocking",
+  "timestamp_utc": "2026-12-04T03:46:48+00:00",
+  "git_sha": "d0564dfa6fed1a9fbd1a9051223e1a3ea2e4f3ac",
+  "seed": 1234,
+  "wall_time_s": 228.799,
+  "python": "3.12.9",
+  "rdkit": "2026.09.3",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "exhaustiveness": 32,
+  "n_poses": 9,
+  "cpu": 4,
+  "success_rmsd_A": 2.0,
+  "scoring_function": "vina",
+  "docking_env": {
+    "python": "3.11.18",
+    "vina": "1.2.7",
+    "meeko": "0.8.0",
+    "rdkit": "2026.3.1",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1"
+  },
+  "top1_successes": 4,
+  "n_targets": 5
+}

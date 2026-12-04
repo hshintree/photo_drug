@@ -8,6 +8,7 @@ __pycache__/
 # Large / regenerable artifacts. Keep manifests and small summary tables only.
 data/raw/
 data/pdb/
+data/receptors/
 results/**/*.pdbqt
 results/**/*.sdf
 results/**/*.log

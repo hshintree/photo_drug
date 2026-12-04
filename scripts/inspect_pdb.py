@@ -12,8 +12,8 @@ from pathlib import Path
 
 import yaml
 
-from photodrug.targets.pdb import WATER, hetero_inventory, parse_atoms, parse_header
 from photodrug.targets.fetch import pdb_path
+from photodrug.targets.pdb import WATER, hetero_inventory, parse_atoms, parse_header
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data" / "pdb"
