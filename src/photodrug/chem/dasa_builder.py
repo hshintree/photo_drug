@@ -43,7 +43,7 @@ import numpy as np
 from rdkit import Chem
 from rdkit.Chem import AllChem
 
-from photodrug.chem.dasa_filter import tautomer_with_c4_h
+from photodrug.chem.dasa_filter import locate_c4, neutral_parent, tautomer_with_c4_h
 
 # Embedding is used only to tell cis from trans ring isomers, never for sampling.
 _GEOMETRY_SEED = 0xDA5A
@@ -74,6 +74,45 @@ class Built:
     mol: Chem.Mol
     c4: int  # index of the pyrazolone C4 (the acceptor carbon)
     n_scaffold: int  # atoms 0..n_scaffold-1 are the scaffold; the rest are the switch arm
+
+
+def c4_reduce_double_bond(smiles: str) -> str:
+    """SMILES with the double bond on C4 changed to a single bond.
+
+    For BLOCKED pyrazolones where C4 is sp2, reduces its one double bond (either the in-ring
+    C3=C4 of the aromatic blocked drugs, or the exocyclic C4=N of eltrombopag) to a single bond
+    so that C4 becomes sp3. The two atoms that shared the double bond each gain an implicit H as
+    needed to satisfy valence.
+
+    * antipyrine: C3=C4 → C3–C4, giving C4 as CH2 → DIRECT route after reduction.
+    * aminophenazone / propyphenazone / metamizole / eltrombopag: C4 still has one substituent
+      after reduction → C4(H)(R) → SINGLE_H route after reduction.
+
+    Raises ValueError if no pyrazolone core is found or C4 has no double bond to reduce.
+    """
+    mol = neutral_parent(smiles)
+    # Kekulize so that in-ring aromatic bonds become explicit single/double bonds, letting us
+    # identify the C3=C4 double bond in BLOCKED pyrazolones whose ring was flagged as aromatic.
+    Chem.Kekulize(mol, clearAromaticFlags=True)
+    c4_idx = locate_c4(mol)
+    if c4_idx is None:
+        raise ValueError(f"no pyrazolone core in {smiles!r}")
+    c4_atom = mol.GetAtomWithIdx(c4_idx)
+    double_bond = next(
+        (b for b in c4_atom.GetBonds() if b.GetBondType() == Chem.BondType.DOUBLE),
+        None,
+    )
+    if double_bond is None:
+        raise ValueError(f"C4 in {smiles!r} has no double bond to reduce")
+
+    rw = Chem.RWMol(mol)
+    rw.GetBondWithIdx(double_bond.GetIdx()).SetBondType(Chem.BondType.SINGLE)
+    for atom_idx in (double_bond.GetBeginAtomIdx(), double_bond.GetEndAtomIdx()):
+        atom = rw.GetAtomWithIdx(atom_idx)
+        atom.SetNoImplicit(False)
+        atom.SetNumExplicitHs(0)
+    Chem.SanitizeMol(rw)
+    return Chem.MolToSmiles(rw.GetMol())
 
 
 def c4_nor_analog(smiles: str) -> str:

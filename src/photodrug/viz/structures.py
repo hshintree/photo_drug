@@ -125,6 +125,7 @@ def draw_overview(panel: list[Species], donor: str, path: Path) -> None:
     for row, drug in enumerate(drugs, start=1):
         members = [s for s in panel if s.drug == drug]
         parent = next(s for s in members if s.role is Role.PARENT)
+        reduced = next((s for s in members if s.role is Role.REDUCED), None)
         nor = next((s for s in members if s.role is Role.NOR_ANALOG), None)
         open_form = next((s for s in members if s.role is Role.OPEN and s.donor == donor), None)
         closed = next(
@@ -152,7 +153,19 @@ def draw_overview(panel: list[Species], donor: str, path: Path) -> None:
             )
             continue
 
-        if nor is not None:
+        if reduced is not None and nor is None:
+            # Blocked drug made dasafiable by C3=C4 saturation → DIRECT route.
+            # col 2 shows the reduced (now active-methylene) form.
+            _arrow(fig.add_subplot(gs[row, 1]), "reduce C3=C4")
+            _cell(fig.add_subplot(gs[row, 2]), reduced, f"{drug}  (C3=C4 sat.)")
+            _arrow(fig.add_subplot(gs[row, 3]), switch_label)
+        elif reduced is not None and nor is not None:
+            # Blocked drug reduced to SINGLE_H → still needs a nor analog.
+            # Combine the two preparative steps into one arrow to save columns.
+            _arrow(fig.add_subplot(gs[row, 1]), "reduce C3=C4\n→ C4-nor analog")
+            _cell(fig.add_subplot(gs[row, 2]), nor, f"{drug}  nor analog\n(of sat. form)")
+            _arrow(fig.add_subplot(gs[row, 3]), switch_label)
+        elif nor is not None:
             _arrow(fig.add_subplot(gs[row, 1]), "replace the C4\nsubstituent with H")
             _cell(fig.add_subplot(gs[row, 2]), nor, f"{drug} C4-nor analog")
             _arrow(fig.add_subplot(gs[row, 3]), switch_label)

@@ -8,6 +8,7 @@ from photodrug.chem.dasa_builder import (
     build_closed_forms,
     build_open_form,
     c4_nor_analog,
+    c4_reduce_double_bond,
 )
 from photodrug.chem.dasa_filter import (
     DasaCompatibility,
@@ -35,6 +36,7 @@ __all__ = [
     "build_open_form",
     "build_panel",
     "c4_nor_analog",
+    "c4_reduce_double_bond",
     "classify_dasa_compatibility",
     "classify_drugs",
     "embed_conformers",

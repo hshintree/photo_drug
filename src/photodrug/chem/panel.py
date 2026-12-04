@@ -31,6 +31,7 @@ from photodrug.chem.dasa_builder import (
     build_closed_forms,
     build_open_form,
     c4_nor_analog,
+    c4_reduce_double_bond,
 )
 from photodrug.chem.dasa_filter import DasaRoute, classify_dasa_compatibility, locate_c4
 from photodrug.chem.drugs import Drug
@@ -38,6 +39,7 @@ from photodrug.chem.drugs import Drug
 
 class Role(StrEnum):
     PARENT = "parent"
+    REDUCED = "reduced_parent"  # blocked drug with its C4 double bond saturated
     NOR_ANALOG = "nor_analog"
     OPEN = "open"
     CLOSED = "closed"
@@ -60,7 +62,7 @@ class Species:
 
 def _plain(drug: Drug, role: Role, route: DasaRoute, smiles: str, scaffold: str) -> Species:
     mol = Chem.MolFromSmiles(smiles)
-    suffix = "parent" if role is Role.PARENT else "nor"
+    suffix = {"parent": "parent", "nor_analog": "nor", "reduced_parent": "reduced"}[role.value]
     return Species(
         species_id=f"{drug.name}__{suffix}",
         drug=drug.name,
@@ -114,8 +116,26 @@ def build_panel(drugs: Iterable[Drug], donors: Iterable[Donor]) -> list[Species]
         elif route is DasaRoute.SINGLE_H:
             scaffold_smiles, scaffold = c4_nor_analog(drug.smiles), "nor_analog"
             panel.append(_plain(drug, Role.NOR_ANALOG, route, scaffold_smiles, scaffold))
+        elif route is DasaRoute.BLOCKED:
+            # Try saturating the C4 double bond to get a dasafiable analog.
+            try:
+                reduced_smiles = c4_reduce_double_bond(drug.smiles)
+            except ValueError:
+                continue
+            reduced_route = classify_dasa_compatibility(drug.name, reduced_smiles).route
+            if reduced_route is DasaRoute.DIRECT:
+                panel.append(_plain(drug, Role.REDUCED, reduced_route, reduced_smiles, "reduced"))
+                scaffold_smiles, scaffold = reduced_smiles, "reduced"
+            elif reduced_route is DasaRoute.SINGLE_H:
+                panel.append(_plain(drug, Role.REDUCED, reduced_route, reduced_smiles, "reduced"))
+                nor_smiles = c4_nor_analog(reduced_smiles)
+                scaffold_smiles, scaffold = nor_smiles, "nor_analog"
+                panel.append(_plain(drug, Role.NOR_ANALOG, reduced_route, nor_smiles, scaffold))
+            else:
+                continue  # still blocked even after reduction
+            route = reduced_route  # use for open/closed species
         else:
-            continue  # blocked: no switch can be built
+            continue
 
         for donor in donors:
             panel.append(
