@@ -73,7 +73,7 @@ def retention(
 def add_core_rmsd(
     table: pd.DataFrame, run_dir: Path, in_site: float = IN_SITE_OVERLAP
 ) -> pd.DataFrame:
-    """Add the core RMSD of each DASA's in-site poses to the parent's top pose.
+    """Add the core RMSD of each DASA's in-site poses to the parent's best in-site pose.
 
     ``open_core_rmsd`` and ``closed_core_rmsd`` are the best (smallest) over the form's in-site
     poses (both enantiomers for closed); NaN when the form has no pose in the site.
@@ -95,12 +95,14 @@ def add_core_rmsd(
     table = table.copy()
     open_rmsd, closed_rmsd = [], []
     for row in table.itertuples():
-        parent = poses.get((f"{row.drug}__parent", row.target))
-        if parent is None:
+        # The reference is the parent's best-scoring pose that is in the site. A parent with no
+        # in-site pose has no reference, so there is nothing to measure against.
+        reference = in_site_poses(f"{row.drug}__parent", row.target)
+        if not reference:
             open_rmsd.append(np.nan)
             closed_rmsd.append(np.nan)
             continue
-        top = read_poses(run_dir / parent["poses_sdf"])[0]
+        top = reference[0]
         found = [
             core_rmsd(p, top) for p in in_site_poses(f"{row.drug}__open__{row.donor}", row.target)
         ]

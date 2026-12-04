@@ -234,3 +234,25 @@ COX-1 inhibitor, so for it COX-1 has no baseline. My first version of the report
 
 Not yet done: COX-1 and CYP2C9 are unfinished, the literature sweep has not run, seed-to-seed noise
 is unmeasured, and there is no decoy baseline. Everything above should be read as leads.
+
+## Stage 5: the brief's targets are finished; figures built (2026-12-03)
+
+All 65 brief-target dockings finished (no failures). Built `photodrug.viz.results` and
+`scripts/make_results_figures.py`: five figures with a CSV twin each, checked against the dataviz
+guidance (palette validated: blue, orange and aqua pass the colour-blind and normal-vision floors for
+an all-pairs form; aqua's contrast warning is covered by legends and the CSV twins). Tests render every
+figure and check the data preparation.
+
+Looked at the first renders and fixed what was wrong: arrow glyphs missing from the font (shown as
+boxes in two axis labels), a legend covering the one note that matters in the controls figure, and a
+missing explanation of why some rows are absent from the binding-mode figure.
+
+Found by reading the finished report: in CYP2C9 the closed form does not release (it scores better
+than the open form), so release depends on the pocket, and the COX-1 baseline fails for phenylbutazone
+and oxyphenbutazone. Also found and fixed a flaw in my own analysis: the core distance was measured
+from the parent's top pose even when that pose was outside the site, which printed meaningless values
+for COX-1; it is now measured from the parent's best in-site pose and is blank when there is none
+(two tests).
+
+Still to do: the 32-docking literature sweep is running (then regenerate with `--basis all`), then a
+seed replicate on a small sample to estimate noise, then decoys (needs a download decision).

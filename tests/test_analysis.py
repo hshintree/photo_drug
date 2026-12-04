@@ -162,3 +162,54 @@ def test_criteria_thresholds_are_applied():
     assert table_for(rows).iloc[0].open_competitive  # 0.6 weaker, within the default 1.0
     strict = retention(pd.DataFrame(rows), DRUG_SITES, Criteria(competitive_margin=0.3))
     assert not strict.iloc[0].open_competitive
+
+
+# --- core RMSD against the parent's in-site pose ----------------------------------------------
+
+
+def write_job(run, name, species_ids, target, poses, overlaps):
+    """A finished job whose poses are real molecules, so core RMSDs can be measured."""
+    from rdkit import Chem
+
+    from photodrug.docking.jobs import write_json_atomic
+
+    sdf = run / "poses" / f"{name}.sdf"
+    sdf.parent.mkdir(parents=True, exist_ok=True)
+    with Chem.SDWriter(str(sdf)) as writer:
+        for pose in poses:
+            writer.write(pose)
+    write_json_atomic(
+        run / "jobs" / f"{name}.json",
+        {"status": "done", "species_ids": species_ids, "target": target,
+         "poses_sdf": f"poses/{name}.sdf", "pose_site_overlap": overlaps},
+    )  # fmt: skip
+
+
+def one_row_table():
+    return pd.DataFrame([{"drug": "phenylbutazone", "donor": "dea", "target": "3LN1"}])
+
+
+def test_core_rmsd_is_measured_from_the_parents_best_in_site_pose(tmp_path):
+    from photodrug.docking.analysis import add_core_rmsd
+
+    parent = embedded(PYRAZOLIDINEDIONE)
+    far = moved(parent, [15.0, 0, 0])  # the parent's top pose, but it is not in the site
+    write_job(tmp_path, "parent", ["phenylbutazone__parent"], "3LN1", [far, parent], [0.0, 0.9])
+    open_pose = moved(
+        parent, [0.5, 0, 0]
+    )  # 0.5 A from the parent's in-site pose, 14.5 from its top
+    write_job(tmp_path, "open", ["phenylbutazone__open__dea"], "3LN1", [open_pose], [0.9])
+    table = add_core_rmsd(one_row_table(), tmp_path)
+    assert table["open_core_rmsd"].iloc[0] == pytest.approx(0.5, abs=1e-3)
+    assert np.isnan(table["closed_core_rmsd"].iloc[0])  # no closed jobs: nothing to measure
+
+
+def test_core_rmsd_is_blank_when_the_parent_has_no_pose_in_the_site(tmp_path):
+    from photodrug.docking.analysis import add_core_rmsd
+
+    parent = embedded(PYRAZOLIDINEDIONE)
+    write_job(
+        tmp_path, "parent", ["phenylbutazone__parent"], "3LN1", [moved(parent, [15, 0, 0])], [0.0]
+    )
+    write_job(tmp_path, "open", ["phenylbutazone__open__dea"], "3LN1", [parent], [0.9])
+    assert np.isnan(add_core_rmsd(one_row_table(), tmp_path)["open_core_rmsd"].iloc[0])

@@ -71,8 +71,11 @@ def test_the_mode_figure_says_which_rows_it_left_out_and_why(tmp_path):
 
 
 def test_molecule_rows_group_by_family_and_order_forms():
-    rows = scores_for("phenylbutazone", "3LN1", -9.0, (-9.5, 3), (-8.0, 1), (-8.5, 1))
-    labels = list(_molecule_rows(pd.DataFrame(rows))["label"])
+    frame = pd.DataFrame(
+        scores_for("phenylbutazone", "3LN1", -9.0, (-9.5, 3), (-8.0, 1), (-8.5, 1))
+    )
+    frame["donor"] = frame["donor"].replace({"dea": "diethylamine"})  # the real donor name
+    labels = list(_molecule_rows(frame)["label"])
     assert labels[0] == "phenylbutazone (parent)"
     assert labels[1] == "phenylbutazone nor analog"
     assert labels[2].startswith("PBZ-nor DASA open")
