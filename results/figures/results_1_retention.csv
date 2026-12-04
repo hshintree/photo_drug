@@ -21,3 +21,11 @@ protein,drug,donor,parent,parent_in_site,open,open_in_site,closed,closed_in_site
 1EQG,propyphenazone,indoline,-7.843,True,-8.818,True,-6.523,True
 1OG5,aminophenazone,diethylamine,-6.875,True,-7.781,True,-8.457,True
 1OG5,aminophenazone,indoline,-6.875,True,-9.369,True,-10.313,True
+2BXD,edaravone,diethylamine,-6.573,True,-8.206,True,-8.72,True
+2BXD,edaravone,indoline,-6.573,True,-10.058,True,-9.749,True
+2BXD,eltrombopag,diethylamine,-10.317,True,-7.937,True,-8.322,True
+2BXD,eltrombopag,indoline,-10.317,True,-9.688,True,-9.479,True
+7ZUB,edaravone,diethylamine,-7.604,True,-9.148,True,-8.773,True
+7ZUB,edaravone,indoline,-7.604,True,-7.881,True,-9.676,True
+2VN0,eltrombopag,diethylamine,-10.605,True,-7.709,True,-8.621,True
+2VN0,eltrombopag,indoline,-10.605,True,-8.494,True,-11.962,True
