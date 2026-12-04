@@ -1,0 +1,16 @@
+{
+  "stage": "dasa_filter",
+  "timestamp_utc": "2026-12-04T02:51:25+00:00",
+  "git_sha": null,
+  "seed": null,
+  "wall_time_s": 0.146,
+  "python": "3.12.9",
+  "rdkit": "2026.09.3",
+  "pandas": "3.1.2",
+  "n_drugs": 8,
+  "route_counts": {
+    "blocked": 5,
+    "c4_single_h": 2,
+    "direct": 1
+  }
+}

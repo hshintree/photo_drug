@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Large / regenerable artifacts. Keep manifests and small summary tables only.
+data/raw/
+data/pdb/
+results/**/*.pdbqt
+results/**/*.sdf
+results/**/*.log
+!results/**/manifest.json
+.DS_Store
