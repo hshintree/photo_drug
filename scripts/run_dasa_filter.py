@@ -8,31 +8,17 @@ The filter is deterministic (no stochastic steps), so there is no seed.
 
 from __future__ import annotations
 
-import json
-import platform
-import subprocess
 import sys
 import time
-from datetime import UTC, datetime
 from pathlib import Path
 
 import pandas as pd
-import rdkit
 
 from photodrug.chem import PYRAZOLONE_DRUGS, classify_drugs
+from photodrug.manifest import write_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "results" / "dasa_filter"
-
-
-def git_sha() -> str | None:
-    try:
-        out = subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True
-        )
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        return None  # no commits yet
-    return out.stdout.strip()
 
 
 def markdown_table(df: pd.DataFrame) -> str:
@@ -62,20 +48,15 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT_DIR / "dasa_compatibility.csv", index=False)
     (OUT_DIR / "dasa_compatibility.md").write_text(markdown_table(df))
-
-    manifest = {
-        "stage": "dasa_filter",
-        "timestamp_utc": datetime.now(UTC).isoformat(timespec="seconds"),
-        "git_sha": git_sha(),
-        "seed": None,  # deterministic, no stochastic steps
-        "wall_time_s": round(time.perf_counter() - start, 3),
-        "python": platform.python_version(),
-        "rdkit": rdkit.__version__,
-        "pandas": pd.__version__,
-        "n_drugs": len(df),
-        "route_counts": df["route"].value_counts().to_dict(),
-    }
-    (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    write_manifest(
+        OUT_DIR,
+        root=ROOT,
+        stage="dasa_filter",
+        seed=None,  # deterministic, no stochastic steps
+        wall_time_s=time.perf_counter() - start,
+        n_drugs=len(df),
+        route_counts=df["route"].value_counts().to_dict(),
+    )
 
     print(markdown_table(df))
     print(f"wrote {OUT_DIR.relative_to(ROOT)}/", file=sys.stderr)

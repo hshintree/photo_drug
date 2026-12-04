@@ -9,7 +9,7 @@ still need verifying.
 
 ```bash
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -e ".[dev]"
+uv pip install --python .venv/bin/python -e ".[dev,viz]"
 ```
 
 ## Use
@@ -17,13 +17,16 @@ uv pip install --python .venv/bin/python -e ".[dev]"
 ```bash
 .venv/bin/pytest -q
 .venv/bin/ruff check .
-.venv/bin/python scripts/run_dasa_filter.py
+.venv/bin/python scripts/run_dasa_filter.py   # stage 1: which drugs can be DASA-ified
+.venv/bin/python scripts/build_ligands.py     # stage 2: ligand panel + 3D conformers
+.venv/bin/python scripts/draw_structures.py   # before/after figures in results/figures/
 ```
 
 ## Layout
 
 ```
-src/photodrug/chem/   drug set and DASA-compatibility filter
+src/photodrug/chem/   drug set, DASA filter, DASA builder, ligand panel, conformers
+src/photodrug/viz/    structure figures (needs the `viz` extra)
 scripts/              one runnable script per stage; each writes a manifest.json
 tests/
 docs/                 RESEARCH_DESIGN.md, RESULTS_LOG.md

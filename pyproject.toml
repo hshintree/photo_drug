@@ -12,6 +12,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+viz = [
+    "matplotlib>=3.8",
+    "pillow>=10.0",
+]
 dev = [
     "pytest>=8.0",
     "ruff>=0.5",

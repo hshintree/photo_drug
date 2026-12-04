@@ -1,0 +1,42 @@
+[
+  {
+    "pdb_id": "1EQG",
+    "url": "https://files.rcsb.org/download/1EQG.pdb",
+    "path": "1EQG/1EQG.pdb",
+    "n_bytes": 853092,
+    "sha256": "f404d86909b4ec087298919479afce8a0623a889d0d1b9c3b528378acd3d2f46",
+    "retrieved_utc": "2026-12-04T03:18:27+00:00"
+  },
+  {
+    "pdb_id": "3LN1",
+    "url": "https://files.rcsb.org/download/3LN1.pdb",
+    "path": "3LN1/3LN1.pdb",
+    "n_bytes": 1651266,
+    "sha256": "0276c4466dd9b4d0a23439c7432f789ec8e4d983d7cc7a50cfaaf1c35fa05262",
+    "retrieved_utc": "2026-12-04T03:18:27+00:00"
+  },
+  {
+    "pdb_id": "1OG5",
+    "url": "https://files.rcsb.org/download/1OG5.pdb",
+    "path": "1OG5/1OG5.pdb",
+    "n_bytes": 716202,
+    "sha256": "4489db36e996f87efbb83f6d2ce89b5bd820b6b6a3a5f828cb2bfe677847b0e5",
+    "retrieved_utc": "2026-12-04T03:18:27+00:00"
+  },
+  {
+    "pdb_id": "2BXD",
+    "url": "https://files.rcsb.org/download/2BXD.pdb",
+    "path": "2BXD/2BXD.pdb",
+    "n_bytes": 777681,
+    "sha256": "adcb2c5ca0d169e6dc563fd9105ad34cfc351a8f24422456f21aabcb9f3994a5",
+    "retrieved_utc": "2026-12-04T03:18:27+00:00"
+  },
+  {
+    "pdb_id": "1SA0",
+    "url": "https://files.rcsb.org/download/1SA0.pdb",
+    "path": "1SA0/1SA0.pdb",
+    "n_bytes": 1253394,
+    "sha256": "97ceed02823a4ee49c8305208b95bdb34da0af78c4a447ccd0a9d836c2511000",
+    "retrieved_utc": "2026-12-04T03:18:28+00:00"
+  }
+]

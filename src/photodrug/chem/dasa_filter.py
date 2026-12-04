@@ -28,7 +28,7 @@ possible at all, not whether the condensation will give a good yield or a stable
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -82,8 +82,16 @@ def _h_changes(reference: Chem.Mol, tautomer: Chem.Mol) -> set[int]:
     }
 
 
-def _analyse_c4(mol: Chem.Mol, match: tuple[int, ...]) -> tuple[int, int, int]:
-    """Return (H on C4 as drawn, non-ring substituent count, max H on sp3 C4 over tautomers)."""
+def _core_matches(mol: Chem.Mol) -> dict[int, tuple[int, ...]]:
+    """Map each pyrazolone C4 index to its (O, C5, N1, N2, C3, C4) match (first match wins)."""
+    matches: dict[int, tuple[int, ...]] = {}
+    for match in mol.GetSubstructMatches(_CORE):
+        matches.setdefault(match[-1], match)
+    return matches
+
+
+def _ring_and_allowed(mol: Chem.Mol, match: tuple[int, ...]) -> tuple[set[int], set[int]]:
+    """The five ring atoms, and the atoms whose H count may change in an accepted tautomer."""
     _, c5, n1, n2, c3, c4 = match
     ring = {c5, n1, n2, c3, c4}
     allowed = set(ring)
@@ -91,19 +99,65 @@ def _analyse_c4(mol: Chem.Mol, match: tuple[int, ...]) -> tuple[int, int, int]:
         for nb in mol.GetAtomWithIdx(carbon).GetNeighbors():
             if nb.GetAtomicNum() == 8 and nb.GetIdx() not in ring:
                 allowed.add(nb.GetIdx())
+    return ring, allowed
 
+
+def _accepted_tautomers(mol: Chem.Mol, allowed: set[int]) -> Iterator[Chem.Mol]:
+    """Yield mol and those enumerated tautomers that only move H among the allowed atoms."""
+    for tautomer in (mol, *_TAUTOMERS.Enumerate(mol)):
+        if not _h_changes(mol, tautomer) - allowed:
+            yield tautomer
+
+
+def _is_sp3(atom: Chem.Atom) -> bool:
+    return all(b.GetBondType() == Chem.BondType.SINGLE for b in atom.GetBonds())
+
+
+def _analyse_c4(mol: Chem.Mol, match: tuple[int, ...]) -> tuple[int, int, int]:
+    """Return (H on C4 as drawn, non-ring substituent count, max H on sp3 C4 over tautomers)."""
+    c4 = match[-1]
+    ring, allowed = _ring_and_allowed(mol, match)
     c4_atom = mol.GetAtomWithIdx(c4)
     h_drawn = c4_atom.GetTotalNumHs()
     n_subst = sum(1 for nb in c4_atom.GetNeighbors() if nb.GetIdx() not in ring)
 
     best = 0
-    for tautomer in (mol, *_TAUTOMERS.Enumerate(mol)):
-        if _h_changes(mol, tautomer) - allowed:
-            continue  # moves H to or from an atom outside the pyrazolone ring system
+    for tautomer in _accepted_tautomers(mol, allowed):
         atom = tautomer.GetAtomWithIdx(c4)
-        if all(b.GetBondType() == Chem.BondType.SINGLE for b in atom.GetBonds()):
+        if _is_sp3(atom):
             best = max(best, atom.GetTotalNumHs())
     return h_drawn, n_subst, best
+
+
+def locate_c4(mol: Chem.Mol) -> int | None:
+    """Index of the pyrazolone C4 in ``mol`` (the most DASA-favourable one if there are several).
+
+    Returns None if the molecule has no pyrazolone / pyrazolidinedione ring.
+    """
+    matches = _core_matches(mol)
+    if not matches:
+        return None
+    return max(matches, key=lambda c4: _analyse_c4(mol, matches[c4])[2])
+
+
+def tautomer_with_c4_h(smiles: str, n_h: int) -> tuple[Chem.Mol, tuple[int, ...]]:
+    """Neutral parent tautomer whose pyrazolone C4 is sp3 with exactly ``n_h`` hydrogens.
+
+    Returns the tautomer and its core match ``(O, C5, N1, N2, C3, C4)``. Atom order is that of
+    ``neutral_parent(smiles)``. ``n_h=2`` is the CH2 form a DASA is built from; ``n_h=1`` is the
+    C4(H)(R) form that the C4-nor analog is derived from. Raises ValueError if no accepted
+    tautomer has that C4.
+    """
+    mol = neutral_parent(smiles)
+    for c4, match in _core_matches(mol).items():
+        _, allowed = _ring_and_allowed(mol, match)
+        for tautomer in _accepted_tautomers(mol, allowed):
+            atom = tautomer.GetAtomWithIdx(c4)
+            if _is_sp3(atom) and atom.GetTotalNumHs() == n_h:
+                for tm in tautomer.GetSubstructMatches(_CORE):
+                    if tm[-1] == c4:
+                        return tautomer, tm
+    raise ValueError(f"no accepted tautomer of {smiles!r} has an sp3 C4 with {n_h} H")
 
 
 def _reason(route: DasaRoute, h_drawn: int, n_subst: int) -> str:
@@ -134,9 +188,7 @@ def classify_dasa_compatibility(name: str, smiles: str) -> DasaCompatibility:
     mol = neutral_parent(smiles)
     neutral = Chem.MolToSmiles(mol)
 
-    c4_matches: dict[int, tuple[int, ...]] = {}
-    for match in mol.GetSubstructMatches(_CORE):
-        c4_matches.setdefault(match[-1], match)
+    c4_matches = _core_matches(mol)
     if not c4_matches:
         return DasaCompatibility(
             name=name,

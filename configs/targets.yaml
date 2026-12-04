@@ -1,0 +1,18 @@
+# Docking targets. Every entry is an experimental PDB structure; pocket and receptor fields are
+# filled in after inspecting the structure (scripts/inspect_pdb.py), never guessed.
+targets:
+  - pdb_id: 1EQG
+    label: COX-1
+    species: ovine   # not human
+  - pdb_id: 3LN1
+    label: COX-2
+    species: murine  # not human
+  - pdb_id: 1OG5
+    label: CYP2C9
+    species: human
+  - pdb_id: 2BXD
+    label: HSA
+    species: human
+  - pdb_id: 1SA0
+    label: tubulin
+    species: bovine/rat (check header)

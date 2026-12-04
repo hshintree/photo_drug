@@ -1,0 +1,26 @@
+{
+  "stage": "ligand_panel",
+  "timestamp_utc": "2026-12-04T03:15:09+00:00",
+  "git_sha": "a2a774a680f5f4d19af38db05a2cbce5bae636b6",
+  "seed": 1234,
+  "wall_time_s": 31.788,
+  "python": "3.12.9",
+  "rdkit": "2026.09.3",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "n_conformers_requested": 50,
+  "n_species": 28,
+  "donors": [
+    "diethylamine",
+    "indoline"
+  ],
+  "species_per_role": {
+    "closed": 12,
+    "parent": 8,
+    "open": 6,
+    "nor_analog": 2
+  },
+  "force_fields": {
+    "MMFF94": 28
+  }
+}

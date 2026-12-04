@@ -34,8 +34,8 @@ mean very little.
 | # | Stage | Status |
 |---|---|---|
 | 1 | Drug set + DASA-compatibility filter (`photodrug.chem`) | done |
-| 2 | Enumerate open/closed DASA isomers and C4-nor analogs; charge states; seeded conformers | next |
-| 3 | Target prep: fetch PDB entries, pocket definition from co-crystal ligand, redocking | |
+| 2 | Enumerate open/closed DASA isomers and C4-nor analogs; seeded conformers; structure figures | done |
+| 3 | Target prep: fetch PDB entries, pocket definition from co-crystal ligand, redocking | next (needs PDB downloads approved) |
 | 4 | Docking wrapper (smina/Vina) | |
 | 5 | Decoy normalisation and `dz` | |
 | 6 | Analysis, figures | |
@@ -69,7 +69,52 @@ oxyphenbutazone, and only as C4-nor analogs. So the retention track is narrower 
 framed: COX-1/COX-2 with the nor-analog of phenylbutazone (and oxyphenbutazone), plus the
 discovery track for edaravone. Antipyrine, propyphenazone and metamizole cannot be tested.
 
+## Stage 2: the ligand panel
+
+`scripts/build_ligands.py` builds 28 species (`results/ligands/ligand_panel.csv`, seed 1234, up to
+50 MMFF94-relaxed conformers each): 8 parents, 2 C4-nor analogs, and for each switchable drug and
+each donor one open form and two closed enantiomers. `scripts/draw_structures.py` draws the
+before/after figures (`results/figures/before_after_<donor>.png`).
+
+**Choices I made so the work could proceed (change them if the chemistry says otherwise).**
+- Plain furfural, no substituents on the furan, so the switch is as small as it can be.
+- Two donors: diethylamine (aliphatic) and indoline (cyclic aniline-type). Which donors suit a
+  pyrazolone acceptor in water is a literature question I have not checked.
+- Open-form geometry: chain cis to the acceptor C=O (enol OH can hydrogen-bond to it), central
+  C=C and enamine C=C trans. Closed form: trans ring substituents, both enantiomers kept.
+- For the unsymmetric oxyphenbutazone nor analog, which carbonyl the chain sits next to is an
+  arbitrary pick; the phenylbutazone nor analog is symmetric and has no E/Z choice.
+
+**Checks that back the builder** (all in `tests/`): open form = scaffold + furfural + amine − H₂O
+atom for atom; open and closed are neutral isomers; both closed enantiomers are mirror images and
+trans by an independent 3D test; the cis/trans geometry survives SMILES and comes back out of
+embedded 3D conformers; conformers are bit-for-bit reproducible from the seed. Mutation checks
+confirmed these tests fail if the geometry is flipped or the stereo is dropped.
+
+**What the numbers say (Crippen logP, MW):**
+
+| Species | MW | logP |
+|---|---|---|
+| edaravone | 174 | 1.8 |
+| open DASA (diethylamine / indoline) | 325 / 371 | 3.6 / 4.4 |
+| closed DASA (diethylamine / indoline) | 325 / 371 | 0.8 / 1.6 |
+
+Two things follow. First, the switch arm is 11–15 heavy atoms on a 13-heavy-atom drug, so the
+"photoswitchified edaravone" is a molecule roughly twice the size; retention is not a small
+perturbation test. Second, open and closed have identical formulas and the logP gap (about 3 units)
+comes entirely from the closed form's charges. Crippen logP is not trustworthy for zwitterions, so
+read it as "polarity changes a lot", not as a measured number.
+
 ## Open items (verify before they go in a proposal or report)
+
+- **Open-form geometry and trans closed form** are my reading of the DASA literature, not checked
+  against a structure (flagged `# VERIFY` in `dasa_builder.py`).
+- **Protonation states.** Phenylbutazone and its nor analog (pKa around 4.5 for phenylbutazone, from
+  recall) are mostly anionic at pH 7.4, and edaravone is partly so. Everything is built in the
+  neutral drawn state. Anionic variants of the acidic parents and nor analogs should be added
+  before docking against COX or albumin, where the carboxylate-like binding mode matters.
+- **Scoring the closed form.** Score it as the better of its two enantiomers, so a predicted
+  release is not an artefact of docking the wrong one.
 
 - **Plasma-binding premise.** The brief says classic pyrazolones bind plasma proteins weakly,
   so the open DASA should bind HSA much more tightly than the parent. That holds for antipyrine
