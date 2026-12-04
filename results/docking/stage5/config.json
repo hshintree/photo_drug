@@ -404,9 +404,201 @@
       "key": "m_64b9f7a0ae",
       "molecule": "aminophenazone__reduced",
       "target": "1OG5"
+    },
+    {
+      "job_id": "2BXD__m_f9e601ffe9",
+      "key": "m_f9e601ffe9",
+      "molecule": "edaravone__parent",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_20051ca43b",
+      "key": "m_20051ca43b",
+      "molecule": "edaravone__open__diethylamine",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_98aacad893",
+      "key": "m_98aacad893",
+      "molecule": "edaravone__closed__diethylamine__a",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_9420e7d705",
+      "key": "m_9420e7d705",
+      "molecule": "edaravone__closed__diethylamine__b",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_aee6c8d753",
+      "key": "m_aee6c8d753",
+      "molecule": "edaravone__open__indoline",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_531bee43e3",
+      "key": "m_531bee43e3",
+      "molecule": "edaravone__closed__indoline__a",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_21939adcf2",
+      "key": "m_21939adcf2",
+      "molecule": "edaravone__closed__indoline__b",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_854fb723a5",
+      "key": "m_854fb723a5",
+      "molecule": "eltrombopag__parent",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_6db991b210",
+      "key": "m_6db991b210",
+      "molecule": "eltrombopag__reduced",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_e537299b7b",
+      "key": "m_e537299b7b",
+      "molecule": "eltrombopag__nor",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_138fbacf23",
+      "key": "m_138fbacf23",
+      "molecule": "eltrombopag__open__diethylamine",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_b655f342cb",
+      "key": "m_b655f342cb",
+      "molecule": "eltrombopag__closed__diethylamine__a",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_bd6261bdca",
+      "key": "m_bd6261bdca",
+      "molecule": "eltrombopag__closed__diethylamine__b",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_bdf89c9608",
+      "key": "m_bdf89c9608",
+      "molecule": "eltrombopag__open__indoline",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_2169d1b1de",
+      "key": "m_2169d1b1de",
+      "molecule": "eltrombopag__closed__indoline__a",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "2BXD__m_ea9ffb8c85",
+      "key": "m_ea9ffb8c85",
+      "molecule": "eltrombopag__closed__indoline__b",
+      "target": "2BXD"
+    },
+    {
+      "job_id": "7ZUB__m_f9e601ffe9",
+      "key": "m_f9e601ffe9",
+      "molecule": "edaravone__parent",
+      "target": "7ZUB"
+    },
+    {
+      "job_id": "7ZUB__m_20051ca43b",
+      "key": "m_20051ca43b",
+      "molecule": "edaravone__open__diethylamine",
+      "target": "7ZUB"
+    },
+    {
+      "job_id": "7ZUB__m_98aacad893",
+      "key": "m_98aacad893",
+      "molecule": "edaravone__closed__diethylamine__a",
+      "target": "7ZUB"
+    },
+    {
+      "job_id": "7ZUB__m_9420e7d705",
+      "key": "m_9420e7d705",
+      "molecule": "edaravone__closed__diethylamine__b",
+      "target": "7ZUB"
+    },
+    {
+      "job_id": "7ZUB__m_aee6c8d753",
+      "key": "m_aee6c8d753",
+      "molecule": "edaravone__open__indoline",
+      "target": "7ZUB"
+    },
+    {
+      "job_id": "7ZUB__m_531bee43e3",
+      "key": "m_531bee43e3",
+      "molecule": "edaravone__closed__indoline__a",
+      "target": "7ZUB"
+    },
+    {
+      "job_id": "7ZUB__m_21939adcf2",
+      "key": "m_21939adcf2",
+      "molecule": "edaravone__closed__indoline__b",
+      "target": "7ZUB"
+    },
+    {
+      "job_id": "2VN0__m_854fb723a5",
+      "key": "m_854fb723a5",
+      "molecule": "eltrombopag__parent",
+      "target": "2VN0"
+    },
+    {
+      "job_id": "2VN0__m_6db991b210",
+      "key": "m_6db991b210",
+      "molecule": "eltrombopag__reduced",
+      "target": "2VN0"
+    },
+    {
+      "job_id": "2VN0__m_e537299b7b",
+      "key": "m_e537299b7b",
+      "molecule": "eltrombopag__nor",
+      "target": "2VN0"
+    },
+    {
+      "job_id": "2VN0__m_138fbacf23",
+      "key": "m_138fbacf23",
+      "molecule": "eltrombopag__open__diethylamine",
+      "target": "2VN0"
+    },
+    {
+      "job_id": "2VN0__m_b655f342cb",
+      "key": "m_b655f342cb",
+      "molecule": "eltrombopag__closed__diethylamine__a",
+      "target": "2VN0"
+    },
+    {
+      "job_id": "2VN0__m_bd6261bdca",
+      "key": "m_bd6261bdca",
+      "molecule": "eltrombopag__closed__diethylamine__b",
+      "target": "2VN0"
+    },
+    {
+      "job_id": "2VN0__m_bdf89c9608",
+      "key": "m_bdf89c9608",
+      "molecule": "eltrombopag__open__indoline",
+      "target": "2VN0"
+    },
+    {
+      "job_id": "2VN0__m_2169d1b1de",
+      "key": "m_2169d1b1de",
+      "molecule": "eltrombopag__closed__indoline__a",
+      "target": "2VN0"
+    },
+    {
+      "job_id": "2VN0__m_ea9ffb8c85",
+      "key": "m_ea9ffb8c85",
+      "molecule": "eltrombopag__closed__indoline__b",
+      "target": "2VN0"
     }
   ],
-  "n_molecules": 30,
+  "n_molecules": 46,
   "run": "stage5",
-  "updated_utc": "2026-12-04T04:56:02+00:00"
+  "updated_utc": "2026-12-04T05:37:50+00:00"
 }

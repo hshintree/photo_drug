@@ -1,0 +1,7 @@
+pdb_id,ligand,top1_rmsd,best_rmsd,rank_of_best_rmsd
+1EQG,IBP,0.47,0.45,2
+3LN1,CEL,0.53,0.53,1
+1OG5,SWF,1.01,1.01,1
+2BXD,RWF,0.51,0.51,1
+7ZUB,JY6,0.44,0.44,1
+2VN0,TDZ,6.09,1.44,3

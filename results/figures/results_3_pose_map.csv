@@ -1,0 +1,31 @@
+molecule,3LN1,1EQG,1OG5
+phenylbutazone (parent),9.0,0.0,
+phenylbutazone nor analog,9.0,0.0,
+PBZ-nor DASA open · DEA,3.0,5.0,
+PBZ-nor DASA closed a · DEA,0.0,0.0,
+PBZ-nor DASA closed b · DEA,0.0,0.0,
+PBZ-nor DASA open · IND,4.0,5.0,
+PBZ-nor DASA closed a · IND,0.0,0.0,
+PBZ-nor DASA closed b · IND,0.0,0.0,
+oxyphenbutazone (parent),8.0,0.0,
+oxyphenbutazone nor analog,9.0,0.0,
+OXY-nor DASA open · DEA,2.0,7.0,
+OXY-nor DASA closed a · DEA,0.0,0.0,
+OXY-nor DASA closed b · DEA,0.0,0.0,
+OXY-nor DASA open · IND,3.0,6.0,
+OXY-nor DASA closed a · IND,0.0,0.0,
+OXY-nor DASA closed b · IND,0.0,0.0,
+aminophenazone (parent),,,5.0
+antipyrine (parent),9.0,9.0,
+metamizole (parent),9.0,4.0,
+propyphenazone (parent),9.0,6.0,
+sat-AP reduced,9.0,6.0,7.0
+aminophenazone reduced,,,7.0
+metamizole reduced,7.0,1.0,
+propyphenazone reduced,8.0,5.0,
+sat-AP DASA open · DEA,2.0,6.0,5.0
+sat-AP DASA closed a · DEA,2.0,0.0,5.0
+sat-AP DASA closed b · DEA,0.0,0.0,5.0
+sat-AP DASA open · IND,2.0,7.0,5.0
+sat-AP DASA closed a · IND,0.0,1.0,4.0
+sat-AP DASA closed b · IND,1.0,0.0,4.0

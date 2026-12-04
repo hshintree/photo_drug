@@ -87,6 +87,9 @@ def compare(scores: pd.DataFrame) -> pd.DataFrame:
             "n_closed_enantiomers": len(closed_rows),
             "open_site_overlap": opened["top1_site_overlap"],
             "closed_site_overlap": closed_rows["top1_site_overlap"].max(),
+            "open_n_site_poses": int(opened["n_site_poses"]),
+            "closed_n_site_poses": int(closed_rows["n_site_poses"].max()),
+            "open_heavy_atoms": int(opened["heavy_atoms"]),
         }
         for metric in ("top1_score", "best_site_score"):
             open_value, closed_value = opened[metric], closed_rows[metric].min()
@@ -103,5 +106,6 @@ def compare(scores: pd.DataFrame) -> pd.DataFrame:
             ref = same[same["role"] == role.value]
             for metric in ("top1_score", "best_site_score"):
                 row[f"{label}_{metric}"] = ref[metric].iloc[0] if len(ref) else np.nan
+            row[f"{label}_heavy_atoms"] = int(ref["heavy_atoms"].iloc[0]) if len(ref) else np.nan
         rows.append(row)
     return pd.DataFrame(rows)

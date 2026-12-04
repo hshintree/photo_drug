@@ -214,3 +214,23 @@ Scope, as clarified: the new sweep is 32 dockings (albumin 16, AHR 7, CYP2C8 9) 
 edaravone's 7 molecules and eltrombopag's 9; no other drug's molecules are involved. It is
 configured but not yet run. The main 65-docking run was left running untouched, and the sweep is run
 afterwards, on request.
+
+## Stage 5: first analysis of the finished docking (2026-12-03, run still in progress)
+
+Built `photodrug.docking.binding_mode` (ring-core RMSD between a DASA pose and the parent's pose),
+`analysis` (retention and release flags with stated thresholds) and `scripts/analyze_retention.py`,
+with tests (14; mutation checks catch a flipped open-vs-parent sign and a flipped release direction;
+the check that removed the parent-in-site term is an equivalent mutant, because NaN comparisons are
+already False).
+
+COX-2 (complete): the phenylbutazone-nor and oxyphenbutazone-nor open DASAs dock in the site with
+their cores 0.4-1.0 A from the parents', three of four scoring as well as or slightly better; their
+closed forms never place a pose in the site. The saturated-antipyrine DASA reaches the site in a
+different mode. See `docs/RESEARCH_DESIGN.md`, "Stage 5 results (preliminary)".
+
+Found along the way: phenylbutazone does not dock into the COX-1 site at all, although it is a real
+COX-1 inhibitor, so for it COX-1 has no baseline. My first version of the report printed
+"+nan kcal/mol weaker than the parent" for that case; it now says the parent has no in-site pose.
+
+Not yet done: COX-1 and CYP2C9 are unfinished, the literature sweep has not run, seed-to-seed noise
+is unmeasured, and there is no decoy baseline. Everything above should be read as leads.
