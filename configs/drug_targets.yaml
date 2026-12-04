@@ -1,0 +1,50 @@
+# Which sites each drug's candidates are docked into. Everything here is the drug's own protein
+# targets, taken from the target table in the project brief (recorded in photodrug/chem/drugs.py).
+# Site ids are the PDB ids in configs/targets.yaml: 3LN1 COX-2, 1EQG COX-1, 1OG5 CYP2C9, 2BXD HSA.
+#
+# The test flow: an original drug that binds these proteins -> small edits turn it into a DASA ->
+# do the edited molecules still bind the same proteins, in the open and in the closed form?
+#
+# A molecule is docked into every site of every drug it stands for. Four drugs share one DASA
+# scaffold (saturated antipyrine), so that scaffold is docked into all four drugs' sites. A drug
+# with an empty list has no protein target among our structures, so none of its molecules are docked.
+own_targets:
+  antipyrine: [3LN1, 1EQG]        # COX-1/COX-2
+  propyphenazone: [3LN1, 1EQG]    # COX-1/COX-2
+  metamizole: [3LN1, 1EQG]        # COX-1/COX-2
+  phenylbutazone: [3LN1, 1EQG]    # COX (PGHS); prostacyclin synthase has no structure here
+  oxyphenbutazone: [3LN1, 1EQG]   # COX (PGHS)
+  aminophenazone: [1OG5]          # CYP450 substrate (CYP2C9 is the structure we have)
+  edaravone: []                   # no defined protein target (a free-radical scavenger)
+  eltrombopag: []                 # target is TPO-R: no usable structure
+
+# Best guesses from the literature, for the two drugs whose brief gives no protein with a structure
+# here (edaravone: none; eltrombopag: TPO-R, no structure). These are kept apart from own_targets on
+# purpose: they are weaker evidence than the brief's targets and must be reported as guesses.
+# Evidence is from published sources found by search (summaries read, not full papers); verify the
+# ones that matter before they go in a report.
+literature_targets:
+  edaravone:
+    - site: 2BXD   # human serum albumin
+      evidence: >
+        91-92% bound to human serum proteins, primarily albumin (clinical pharmacology protocol
+        NCT04176224). A pharmacokinetic fact; which albumin site is not known, and 2BXD's box is
+        the warfarin site (Sudlow site I).
+    - site: 7ZUB   # human aryl hydrocarbon receptor, PAS-B ligand-binding domain
+      evidence: >
+        Veroni et al. 2024 (Biomolecules 14:443) report that edaravone binds AHR and activates its
+        pathway, from docking and molecular dynamics plus cell (SH-SY5Y) and zebrafish data.
+        Computational and cell evidence only: no binding assay or complex structure was found.
+        The structure is the indirubin-bound human AHR; its redocking control passes (0.44 A).
+  eltrombopag:
+    - site: 2BXD   # human serum albumin
+      evidence: >
+        More than 99% (about 99.9%) bound to plasma proteins, mainly albumin (clinical protocol
+        NCT03988608). Which albumin site is not known; 2BXD's box is Sudlow site I.
+    - site: 2VN0   # human CYP2C8
+      evidence: >
+        The label says CYP1A2 and CYP2C8 are responsible for eltrombopag's oxidative metabolism in
+        vitro, so it is a CYP2C8 substrate. Lower confidence in the docking: the redocking control
+        found the native pose only at rank 3 (1.44 A), 0.37 kcal/mol below a wrong top pose, so
+        Vina cannot rank orientations in this large pocket; read differences below about 1
+        kcal/mol there as noise.

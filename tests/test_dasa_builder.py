@@ -11,6 +11,7 @@ from photodrug.chem import (
     build_closed_forms,
     build_open_form,
     c4_nor_analog,
+    c4_reduce_double_bond,
     classify_dasa_compatibility,
     get_drug,
 )
@@ -154,3 +155,30 @@ def test_switch_arm_atoms_come_after_the_scaffold():
     assert built.n_scaffold == Chem.MolFromSmiles(SCAFFOLDS["edaravone"]).GetNumAtoms()
     assert built.mol.GetAtomWithIdx(built.c4).GetSymbol() == "C"
     assert built.c4 < built.n_scaffold
+
+
+@pytest.mark.parametrize(
+    ("name", "reduced", "route"),
+    [
+        ("antipyrine", "CC1CC(=O)N(c2ccccc2)N1C", DasaRoute.DIRECT),
+        ("aminophenazone", "CC1C(N(C)C)C(=O)N(c2ccccc2)N1C", DasaRoute.SINGLE_H),
+        ("propyphenazone", "CC(C)C1C(=O)N(c2ccccc2)N(C)C1C", DasaRoute.SINGLE_H),
+    ],
+)
+def test_c4_reduce_double_bond_makes_blocked_drugs_reachable(name, reduced, route):
+    result = c4_reduce_double_bond(get_drug(name).smiles)
+    assert result == reduced
+    assert classify_dasa_compatibility(name, result).route is route
+
+
+def test_c4_reduce_double_bond_handles_eltrombopags_exocyclic_bond():
+    result = c4_reduce_double_bond(get_drug("eltrombopag").smiles)
+    assert "C=N" not in result.replace("C1=NN", "")  # the hydrazone C4=N is now a single bond
+    assert classify_dasa_compatibility("eltrombopag", result).route is DasaRoute.SINGLE_H
+
+
+def test_c4_reduce_double_bond_rejects_molecules_with_nothing_to_reduce():
+    with pytest.raises(ValueError):
+        c4_reduce_double_bond(get_drug("edaravone").smiles)  # C4 is already sp3
+    with pytest.raises(ValueError):
+        c4_reduce_double_bond("CC(=O)Oc1ccccc1C(=O)O")  # not a pyrazolone

@@ -14,3 +14,12 @@ results/**/*.sdf
 results/**/*.log
 !results/**/manifest.json
 .DS_Store
+
+# Docking run caches: regenerable, large or noisy. Keep config/manifest/scores tables only.
+results/docking/*/jobs/
+results/docking/*/poses/
+results/docking/*/ligands/
+results/docking/*/run.lock
+results/docking/*/current.json
+results/docking/*/progress.json
+results/docking/*/events.log

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import numpy as np
 from rdkit import Chem
 from rdkit.Chem import AllChem, rdMolAlign
 
@@ -62,4 +63,22 @@ def pose_rmsds(poses_sdf: Path, crystal: Chem.Mol) -> list[float]:
         if pose is None:
             raise ValueError(f"unreadable pose in {poses_sdf}")
         values.append(float(rdMolAlign.CalcRMS(pose, reference)))
+    return values
+
+
+def site_overlaps(poses_sdf: Path, crystal: Chem.Mol, radius: float = 2.5) -> list[float]:
+    """Per pose: share of the crystal ligand's heavy atoms with a pose atom within ``radius``.
+
+    A pose of a larger molecule that covers the native ligand's footprint scores near 1; a pose
+    elsewhere in the box scores near 0. Used to ask whether a pose occupies the intended site, which
+    the docking score alone does not say.
+    """
+    reference = Chem.RemoveHs(crystal).GetConformer().GetPositions()
+    values = []
+    for pose in Chem.SDMolSupplier(str(poses_sdf), removeHs=True):
+        if pose is None:
+            raise ValueError(f"unreadable pose in {poses_sdf}")
+        xyz = pose.GetConformer().GetPositions()
+        nearest = np.linalg.norm(reference[:, None, :] - xyz[None, :, :], axis=-1).min(axis=1)
+        values.append(float((nearest <= radius).mean()))
     return values

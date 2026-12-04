@@ -1,6 +1,7 @@
 pdb_id,label,ligand,n_torsions,n_truncated_residues,truncated_in_5A_contact,truncated_inside_box,crystal_pose_vina,crystal_pose_vina_minimized,best_docked_vina,top1_rmsd,best_rmsd,rank_of_best_rmsd,top1_success,any_pose_success,dock_seconds
-1EQG,COX-1,IBP,5,0,,0,-7.286,-7.304,-7.628,0.47,0.45,2,True,True,9.9
+1EQG,COX-1,IBP,5,0,,0,-7.286,-7.304,-7.628,0.47,0.45,2,True,True,10.9
 3LN1,COX-2,CEL,5,0,,0,-11.881,-12.266,-12.347,0.53,0.53,1,True,True,22.3
-1OG5,CYP2C9,SWF,5,0,,0,-9.371,-9.401,-9.588,1.01,1.01,1,True,True,17.1
-2BXD,HSA,RWF,5,72,,7,-8.51,-9.523,-9.539,0.51,0.51,1,True,True,17.8
-1SA0,tubulin,CN2,7,27,,2,-4.679,-5.705,-6.479,10.33,5.18,8,False,False,132.4
+1OG5,CYP2C9,SWF,5,0,,0,-9.371,-9.401,-9.588,1.01,1.01,1,True,True,22.0
+2BXD,HSA,RWF,5,72,,7,-8.51,-9.523,-9.539,0.51,0.51,1,True,True,22.4
+7ZUB,AHR,JY6,0,0,,0,-11.862,-12.672,-12.651,0.44,0.44,1,True,True,11.0
+2VN0,CYP2C8,TDZ,6,0,,0,-10.325,-10.76,-10.973,6.09,1.44,3,False,True,76.6

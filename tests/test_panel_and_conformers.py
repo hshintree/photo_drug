@@ -34,23 +34,57 @@ def test_species_ids_are_unique(panel):
 
 
 def test_panel_size_per_route(panel):
-    # parent + 2 donors x (1 open + 2 closed enantiomers) for direct;
-    # + the nor analog for single-H; parent only for blocked.
+    # Every drug now gets a switch. Per donor: 1 open + 2 closed enantiomers = 3 species.
+    # direct (edaravone): parent + 2 donors x 3
     assert len(by_drug(panel, "edaravone")) == 1 + 2 * 3
+    # single-H (phenylbutazone, oxyphenbutazone): parent + nor analog + 2 x 3
     assert len(by_drug(panel, "phenylbutazone")) == 1 + 1 + 2 * 3
     assert len(by_drug(panel, "oxyphenbutazone")) == 1 + 1 + 2 * 3
-    for name in ("antipyrine", "aminophenazone", "propyphenazone", "metamizole", "eltrombopag"):
-        assert [s.role for s in by_drug(panel, name)] == [Role.PARENT]
+    # blocked, then C3=C4 saturation: antipyrine goes straight to a switch
+    # (parent + reduced + 2 x 3)
+    assert len(by_drug(panel, "antipyrine")) == 1 + 1 + 2 * 3
+    # the other four also need a nor analog of the saturated form
+    # (parent + reduced + nor + 2 x 3)
+    for name in ("aminophenazone", "propyphenazone", "metamizole", "eltrombopag"):
+        assert len(by_drug(panel, name)) == 1 + 1 + 1 + 2 * 3
+    assert len(panel) == 67
 
 
 def test_roles_follow_the_route(panel):
     for s in panel:
         if s.role is Role.NOR_ANALOG:
             assert s.route is DasaRoute.SINGLE_H
-        if s.role in (Role.OPEN, Role.CLOSED):
-            assert s.route in (DasaRoute.DIRECT, DasaRoute.SINGLE_H)
-            expected = "parent" if s.route is DasaRoute.DIRECT else "nor_analog"
-            assert s.scaffold == expected
+        if s.role is Role.REDUCED:
+            assert s.route in (DasaRoute.DIRECT, DasaRoute.SINGLE_H)  # the route after reduction
+    for name in {s.drug for s in panel}:
+        members = by_drug(panel, name)
+        roles = {s.role for s in members}
+        expected = (
+            "nor_analog"
+            if Role.NOR_ANALOG in roles
+            else "reduced"
+            if Role.REDUCED in roles
+            else "parent"
+        )
+        for s in members:
+            if s.role in (Role.OPEN, Role.CLOSED):
+                assert s.route in (DasaRoute.DIRECT, DasaRoute.SINGLE_H)
+                assert s.scaffold == expected, s.species_id
+
+
+def test_four_blocked_drugs_converge_on_one_scaffold(panel):
+    """Documents a known limitation, not desired behaviour.
+
+    After C3=C4 saturation (and removal of the C4 substituent) antipyrine, aminophenazone,
+    propyphenazone and metamizole all become the same molecule, so their open and closed DASAs are
+    identical. They are distinct species ids but not distinct molecules: docking them separately is
+    redundant, and a "drug" label on those DASAs says nothing about the parent drug.
+    """
+    names = ("antipyrine", "aminophenazone", "propyphenazone", "metamizole")
+    for kind in ("open__diethylamine", "closed__diethylamine__a", "open__indoline"):
+        smiles = {s.smiles for s in panel if s.drug in names and s.species_id.endswith(kind)}
+        assert len(smiles) == 1, kind
+    assert len({s.smiles for s in panel}) == 46  # 67 species, 46 distinct molecules
 
 
 def test_stored_smiles_matches_stored_mol(panel):

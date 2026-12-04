@@ -235,8 +235,8 @@ def test_repo_targets_config_loads():
     from tests.paths import ROOT
 
     targets = load_targets(ROOT / "configs" / "targets.yaml")
-    assert [t.pdb_id for t in targets] == ["1EQG", "3LN1", "1OG5", "2BXD", "1SA0"]
-    assert {t.label for t in targets} == {"COX-1", "COX-2", "CYP2C9", "HSA", "tubulin"}
+    assert [t.pdb_id for t in targets] == ["1EQG", "3LN1", "1OG5", "2BXD", "7ZUB", "2VN0"]
+    assert {t.label for t in targets} == {"COX-1", "COX-2", "CYP2C9", "HSA", "AHR", "CYP2C8"}
 
 
 # --- fetch (no network) -----------------------------------------------------------------------

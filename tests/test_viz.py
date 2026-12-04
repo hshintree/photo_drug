@@ -31,7 +31,8 @@ def test_overview_is_written_for_each_donor(panel, tmp_path):
             assert img.width > 1000 and img.height > 1000
 
 
-def test_overview_covers_every_drug_even_those_without_a_switch(panel):
-    # Blocked drugs have only a parent row entry; the overview must not crash on them.
-    blocked = [s for s in panel if s.drug == "antipyrine"]
-    assert [s.role for s in blocked] == [Role.PARENT]
+def test_overview_exercises_the_reduced_scaffold_row(panel):
+    # Antipyrine is blocked but becomes switchable after C3=C4 saturation, so its row has a
+    # reduced-parent step in front of the open and closed forms.
+    roles = {s.role for s in panel if s.drug == "antipyrine"}
+    assert {Role.PARENT, Role.REDUCED, Role.OPEN, Role.CLOSED} <= roles

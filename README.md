@@ -24,6 +24,11 @@ conda env create -f envs/docking.yml   # Vina + Meeko (stage 4); PyPI has no mac
 .venv/bin/python -I scripts/fetch_pdb.py       # stage 3: fetch the five PDB entries (network)
 .venv/bin/python -I scripts/prepare_targets.py # stage 3: clean receptors, docking boxes
 .venv/bin/python -I scripts/redock_native.py   # stage 4: redock the co-crystal ligands (control)
+.venv/bin/python -I scripts/dock_panel.py --dry-run   # stage 5: show what would be docked
+.venv/bin/python -I scripts/dock_panel.py             # stage 5: run, or resume where it stopped
+.venv/bin/python -I scripts/dock_panel.py --plan targeted   # stage 5: each drug's own sites only
+.venv/bin/python -I scripts/dock_panel.py --status    # stage 5: progress (safe during a run)
+.venv/bin/python -I scripts/summarize_docking.py      # stage 5: tables from finished jobs
 ```
 
 ## Layout
@@ -33,7 +38,7 @@ src/photodrug/chem/   drug set, DASA filter, DASA builder, ligand panel, conform
 src/photodrug/targets/ PDB fetch, parsing, receptor cleaning, pocket definition
 src/photodrug/docking/ Vina + Meeko interface (runs in the conda env) and redocking helpers
 src/photodrug/viz/    structure figures (needs the `viz` extra)
-configs/              targets.yaml (structures, sites, chains, cofactors)
+configs/              targets.yaml (structures, sites, chains, cofactors), drug_targets.yaml
 envs/                 docking.yml (conda env for Vina + Meeko)
 scripts/              one runnable script per stage; each writes a manifest.json
 tests/

@@ -7,11 +7,13 @@ pose within 2 A counts as a success.
 
 Writes results/redocking/{redocking.csv, manifest.json}; PDBQT/SDF work files are gitignored.
 
-    .venv/bin/python -I scripts/redock_native.py
+    .venv/bin/python -I scripts/redock_native.py              # every target
+    .venv/bin/python -I scripts/redock_native.py --only 7ZUB  # just one, merged into the results
 """
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 import time
@@ -63,10 +65,16 @@ def touching_box(pdb_path: Path, keys: list[str], box: Box) -> list[str]:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--only", nargs="+", help="redock just these PDB ids and merge into the CSV"
+    )
+    args = parser.parse_args()
     start = time.perf_counter()
     pockets = pd.read_csv(ROOT / "results" / "targets" / "pockets.csv").set_index("pdb_id")
     rows = []
-    for target in load_targets(ROOT / "configs" / "targets.yaml"):
+    all_targets = load_targets(ROOT / "configs" / "targets.yaml")
+    for target in [t for t in all_targets if not args.only or t.pdb_id in args.only]:
         pid = target.pdb_id
         pocket = pockets.loc[pid]
         box = Box(
@@ -140,8 +148,15 @@ def main() -> None:
         )
 
     df = pd.DataFrame(rows)
+    targets_run = list(df["pdb_id"])
+    csv_path = OUT_DIR / "redocking.csv"
+    if args.only and csv_path.exists():  # merge: keep earlier rows for the targets not redone
+        earlier = pd.read_csv(csv_path)
+        df = pd.concat([earlier[~earlier["pdb_id"].isin(targets_run)], df], ignore_index=True)
+        order = {t.pdb_id: i for i, t in enumerate(all_targets)}
+        df = df[df["pdb_id"].isin(order)].sort_values("pdb_id", key=lambda c: c.map(order))
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    df.to_csv(OUT_DIR / "redocking.csv", index=False)
+    df.to_csv(csv_path, index=False)
     write_manifest(
         OUT_DIR,
         root=ROOT,
@@ -156,6 +171,7 @@ def main() -> None:
         docking_env=engine_versions(),
         top1_successes=int(df["top1_success"].sum()),
         n_targets=len(df),
+        targets_run=targets_run,
     )
     print(f"top-1 success: {int(df['top1_success'].sum())}/{len(df)}", file=sys.stderr)
 

@@ -83,9 +83,134 @@ Surprises:
 - The crystal-pose rescore is a useful cross-check: docked scores were at or slightly better than
   the crystal pose for every target (-7.63/-7.30, -12.35/-12.27, -9.59/-9.40, -9.54/-9.52),
   which is what a search that has converged looks like. For tubulin the docked score was better
-  than the crystal pose by 0.8 kcal/mol at the wrong place: a scoring failure, not a search
-  failure.
+  than the crystal pose by 0.8 kcal/mol at the wrong place, which points to scoring, not search
+  (a reading, not a tested conclusion).
 - All 28 ligand species prepare in Meeko (1-9 torsions), zwitterions included.
 - A first-pass diagnostic I started for tubulin (three runs at exhaustiveness 128) was stopped
   after it proved far slower than it was worth; what it would have tested is recorded as untried
   in `docs/RESEARCH_DESIGN.md`.
+
+## Decisions and corrections (2026-12-03)
+
+- Tubulin stays in the target set as a deliberate out-of-distribution, negative-control site. It
+  is not a pyrazolone target and it fails redocking; if no ligand scores well there that is an
+  acceptable result, and it will not be diagnosed further. (I had proposed dropping it, started
+  removing it, and restored it when told to keep it: the config, the tests, and `1SA0.pdb`, which
+  was re-fetched and matched its recorded SHA-256 byte for byte.)
+- Correction: my tubulin diagnostic called the crystal pose's +2.25 term a penalty. In Vina's
+  documented columns it is the ligand's internal energy and is not in the total. The total is the
+  intermolecular -7.55 plus a +2.87 flexibility term, -4.68.
+- Correction: COX-2's docking box is 26.4 A on one axis, not 26.0.
+- Found while restoring tubulin: commit `2535eb5` (Kamal Eissa) had changed the chem package since
+  my last run. The panel grew from 28 to 67 species, 46 of them distinct molecules, because four
+  drugs reduce to the same scaffold. I updated three tests that encoded the old rule, added tests
+  for `c4_reduce_double_bond`, regenerated `results/ligands/` (the tracked table still had 28 rows),
+  and checked that all 67 species prepare for docking. I did not change their code.
+
+## Stage 5 setup (2026-12-03): resumable docking run, not yet run in full
+
+Built `photodrug.docking.jobs` (plan, per-job cache with input fingerprints, lock, progress),
+`summary` (scores and open/closed comparison tables that work on a partial run) and the scripts
+`dock_panel.py` and `summarize_docking.py`. 46 distinct molecules x 5 sites = 230 dockings.
+
+A 3-job probe (`--limit 3`, COX-2, exhaustiveness 32, 4 CPUs, seed 1234) took 5, 28 and 24 s for
+edaravone, its open DASA (diethylamine) and one closed enantiomer. Those 3 jobs are saved in
+`results/docking/stage5/` and will be reused by the full run if the settings stay the same.
+
+Notes:
+- Mutation checks on the cache logic: ignoring the fingerprint, leaving the lock held, always
+  retrying failures, and writing the result before the docking ends are each caught by a test.
+- In the probe, some poses of the open DASA scored well but sat outside the site (overlap 0.0), so
+  the score alone would have misled; the run keeps the site overlap of every pose.
+- Three jobs are not a finding. They are one site, one seed and one donor, and are not evidence
+  about retention or release.
+
+## Stage 5: choosing which sites to dock (2026-12-03, while the all-sites run was in progress)
+
+Asked whether every molecule needs every site. It does not. Added `configs/drug_targets.yaml`
+(from the brief), `photodrug.docking.plans`, `--plan targeted`, and a dry-run that prices each plan
+from measured speeds. Counts: all 230, targeted 150 (COX-2 35, COX-1 35, albumin 46, CYP2C9 16,
+tubulin 18), own targets only 86. Hand-computed counts matched the code's exactly.
+
+Finding: tubulin is about 60% of the all-sites cost under a 6x slowdown assumption taken from one
+earlier ligand. That part of the estimate is unmeasured. The running job was left alone: it
+works through COX-2, COX-1, albumin and CYP2C9 before tubulin, so most of what it does first is
+needed under every plan, and the cache is shared between plans.
+
+## Decision: narrow the test flow, remove tubulin (2026-12-03)
+
+The test flow is now: an original drug that binds a few proteins, small edits that turn it into a
+DASA, and whether the edited molecules still bind those same proteins. So each candidate is docked
+only into the protein targets of the drug(s) it came from (`configs/drug_targets.yaml`, from the
+brief), not into every site, and albumin is no longer in the plan because no drug in the brief
+lists it as a target. 65 dockings, 30 distinct molecules, replacing the 230-docking all-sites plan.
+
+Tubulin was removed from the project. It was never a target of any drug in the brief (it came from
+my first proposal draft) and it failed the redocking control. For the record, the failed run: top
+pose 10.33 A from the crystal ligand, best pose 5.18 A at rank 8, a wrong pose scored better than
+the crystal pose (-6.48 vs -5.71), and of its nine poses seven sat 5-10 A away in other parts of
+the 26 A box. It was not diagnosed further. The crystal pose's own terms were -7.55 intermolecular
+plus a +2.87 flexibility term. The removal deleted tubulin from `configs/`, the tests and the target
+and redocking results, filtered its record out of `fetch_manifest.json` (other records unchanged),
+and deleted its local files; the 23 COX-2 jobs the all-sites run had finished before it was stopped
+stay in the cache, and 14 of them are reused by the new plan.
+
+Process note: I had started removing tubulin earlier, and restored it when asked to keep it; this
+time the removal was requested outright. The all-sites background run and a stale test run were
+stopped first (no leftover processes, lock released).
+
+## Literature sweep for edaravone and eltrombopag (2026-12-03)
+
+Asked for best guesses from the literature on what these two drugs may bind. Method: web searches
+(summaries only; no full papers read) plus RCSB structure-match queries. The PDB lookup was
+validated first on known drugs (ibuprofen returned IBP; warfarin returned RWF and SWF); my first
+version of the query returned unrelated components and was discarded.
+
+Findings:
+- Edaravone: the only direct-binding claim is AHR (Veroni et al. 2024, docking + MD + cells +
+  zebrafish). 10 PDB entries contain edaravone (component W1P), all fragment-screen soaks. No direct
+  COX or lipoxygenase inhibition found. A review reports no definitive direct target.
+- Eltrombopag: no PDB entry with it bound. Label: CYP1A2 and CYP2C8 metabolise it; it inhibits
+  OATP1B1 and BCRP; more than 99% plasma-protein bound, mainly albumin. My recollection that it
+  inhibits CYP2C9 in vitro was not confirmed.
+- Two things I would have guessed from memory were not supported: edaravone against COX, and
+  eltrombopag against CYP2C9.
+
+Done: albumin added for both drugs (16 dockings), no download needed. Pending approval: 7ZUB (AHR),
+2VN0 (CYP2C8), and optionally 2HI4 (CYP1A2). File sizes are estimated from atom counts (my estimator
+was within 0-11% on the five files already downloaded).
+
+Sources: Veroni et al. 2024 (https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11047889/); edaravone
+protein binding (https://cdn.clinicaltrials.gov/large-docs/24/NCT04176224/Prot_000.pdf); eltrombopag
+protein binding (https://cdn.clinicaltrials.gov/large-docs/08/NCT03988608/Prot_000.pdf);
+eltrombopag and rosuvastatin, OATP1B1/BCRP (https://dmd.aspetjournals.org/content/dmd/42/4/726.full-text.pdf);
+eltrombopag label (https://www.novartis.com/us-en/sites/novartis_us/files/promacta.pdf); human AHR
+structures (https://pmc.ncbi.nlm.nih.gov/articles/PMC9668932, https://www.rcsb.org/structure/8QMO).
+
+## Literature-sweep structures downloaded and checked (2026-12-03)
+
+Approved and downloaded: 7ZUB (2,379,456 bytes) and 2VN0 (358,020 bytes). Not downloaded: 2HI4
+(CYP1A2), which was offered but not approved. My size estimate for 7ZUB (1.3 MB) was low by about
+80% because cryo-EM files carry much more non-coordinate text than the X-ray files it was calibrated
+on; 2VN0 came in under its estimate.
+
+Prep: AHR is chain D only (the 157-residue PAS-B domain; Hsp90, XAP2 and their ADP/Mg/molybdate are
+dropped), pocket from indirubin, 19 heavy-atom contact residues all in chain D (22 when the file's
+hydrogens are counted, which is why my first note said 22). CYP2C8 is chain A plus heme, pocket from
+troglitazone, palmitate dropped.
+
+Redocking controls (seed 1234, exhaustiveness 32), merged into `results/redocking/`:
+- AHR: top pose 0.44 A, docked -12.65 vs crystal pose -12.67. Passes.
+- CYP2C8: top pose 6.09 A, but a native-like pose (1.44 A) at rank 3, 0.37 kcal/mol below the top; all
+  nine poses within about 1 kcal/mol. A partial pass: included, flagged lower confidence.
+- By the top-1 criterion that is 5 of 6 targets.
+
+Script changes: `fetch_pdb.py` now keeps already-recorded entries (checksum verified, timestamps
+untouched) and fetches only what is missing; `redock_native.py --only` redoes chosen targets and
+merges them into the existing results, so existing receptor files are never rewritten under a
+running job.
+
+Scope, as clarified: the new sweep is 32 dockings (albumin 16, AHR 7, CYP2C8 9) and only for
+edaravone's 7 molecules and eltrombopag's 9; no other drug's molecules are involved. It is
+configured but not yet run. The main 65-docking run was left running untouched, and the sweep is run
+afterwards, on request.

@@ -1,9 +1,9 @@
 {
   "stage": "redocking",
-  "timestamp_utc": "2026-12-04T03:46:48+00:00",
-  "git_sha": "d0564dfa6fed1a9fbd1a9051223e1a3ea2e4f3ac",
+  "timestamp_utc": "2026-12-04T05:11:54+00:00",
+  "git_sha": "f9c6a3131b9103e5300b104941ae785e0e27b536",
   "seed": 1234,
-  "wall_time_s": 228.799,
+  "wall_time_s": 104.535,
   "python": "3.12.9",
   "rdkit": "2026.09.3",
   "numpy": "2.5.5",
@@ -21,6 +21,10 @@
     "numpy": "2.4.6",
     "scipy": "1.17.1"
   },
-  "top1_successes": 4,
-  "n_targets": 5
+  "top1_successes": 5,
+  "n_targets": 6,
+  "targets_run": [
+    "7ZUB",
+    "2VN0"
+  ]
 }

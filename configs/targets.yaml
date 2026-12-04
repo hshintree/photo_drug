@@ -5,7 +5,7 @@
 #                   `smiles` is the RCSB chemical-component SMILES_stereo for that ligand; it supplies
 #                   the bond orders and stereochemistry PDB coordinates lack, for redocking.
 #   receptor_chains chains kept in the cleaned receptor (every chain with residues within 5 A of
-#                   the ligand; for tubulin that is the alpha/beta interface, chains A and B)
+#                   the ligand)
 #   keep_hetero     non-water hetero groups kept in the receptor. Anything else is dropped; the
 #                   prep script warns about any dropped group within 8 A of the ligand.
 targets:
@@ -47,18 +47,32 @@ targets:
     keep_hetero: []
     notes: >
       R-warfarin (RWF), not S. Warfarin site (Sudlow site I). No water in the entry; resolution
-      3.05 A is the weakest of the five besides tubulin.
+      3.05 A is the weakest resolution of the four.
 
-  - pdb_id: 1SA0
-    label: tubulin
-    species: bovine (tubulin), rat (stathmin)
-    pocket_ligand: {resname: CN2, chain: B, resseq: 700, smiles: "COc1cc2c(c(c1OC)OC)C3=CC=C(C(=O)C=C3[C@H](CC2)NC(=O)CS)OC"}
-    receptor_chains: [A, B]
+  - pdb_id: 7ZUB
+    label: AHR
+    species: human
+    pocket_ligand: {resname: JY6, chain: D, resseq: 1001, smiles: 'c1ccc2c(c1)/C(=C/3\C(=O)c4ccccc4N3)/C(=O)N2'}  # indirubin
+    receptor_chains: [D]
     keep_hetero: []
     notes: >
-      CN2 is 2-mercapto-N-(tetramethoxy-benzo[a]heptalenyl)acetamide, a colchicine derivative, so
-      this is colchicine-site chemistry but not colchicine itself. Site is at the alpha/beta
-      interface (contacts from chains A and B). GTP A600 is 6.7 A away and is dropped. Not a known
-      pyrazolone target (it came from the first proposal draft, not the brief). Kept on purpose as
-      an out-of-distribution, negative-control site. It fails the redocking control (top pose
-      10.3 A off), so its scores are not evidence of anything and are not to be diagnosed further.
+      Literature-guess site for edaravone (Veroni et al. 2024), not a target from the brief. Human
+      aryl hydrocarbon receptor PAS-B ligand-binding domain (chain D, 157 residues) from the cryo-EM
+      Hsp90-XAP2-AHR complex with indirubin (JY6), 2.85 A. Hsp90 (A, B), XAP2 (C) and their
+      ADP/Mg/molybdate are dropped; no hetero group lies within 10 A of indirubin and all 19
+      heavy-atom contact residues are in chain D. The file carries hydrogens; they are stripped.
+
+  - pdb_id: 2VN0
+    label: CYP2C8
+    species: human
+    pocket_ligand: {resname: TDZ, chain: A, resseq: 501, smiles: "Cc1c(c2c(c(c1O)C)CC[C@](O2)(C)COc3ccc(cc3)C[C@@H]4C(=O)NC(=O)S4)C"}  # troglitazone
+    receptor_chains: [A]
+    keep_hetero: [HEM]
+    notes: >
+      Literature-guess site for eltrombopag (its label names CYP2C8 as a metabolising enzyme), not a
+      target from the brief. Troglitazone (TDZ) in an engineered CYP2C8 (CYP2C8dH), 2.7 A. Heme is
+      7.5 A from the ligand and forms the pocket floor, so it is kept (as for CYP2C9: Vina has no
+      metal-coordination term). Palmitate (PLM A502) is 7.7 A away and is dropped. Redocking
+      control: partial. The top pose is 6.1 A off, but a native-like pose (1.44 A) is found at
+      rank 3, 0.37 kcal/mol below the top, and all nine poses lie within 1 kcal/mol. The pocket is
+      large, so orientations cannot be ranked; treat small score differences here as noise.

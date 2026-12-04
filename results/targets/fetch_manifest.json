@@ -32,11 +32,19 @@
     "retrieved_utc": "2026-12-04T03:18:27+00:00"
   },
   {
-    "pdb_id": "1SA0",
-    "url": "https://files.rcsb.org/download/1SA0.pdb",
-    "path": "1SA0/1SA0.pdb",
-    "n_bytes": 1253394,
-    "sha256": "97ceed02823a4ee49c8305208b95bdb34da0af78c4a447ccd0a9d836c2511000",
-    "retrieved_utc": "2026-12-04T03:18:28+00:00"
+    "pdb_id": "7ZUB",
+    "url": "https://files.rcsb.org/download/7ZUB.pdb",
+    "path": "7ZUB/7ZUB.pdb",
+    "n_bytes": 2379456,
+    "sha256": "35039791e847c4c690fb8c171edc07e1c418c41c5e5bb44c5a0ca004b2a09399",
+    "retrieved_utc": "2026-12-04T05:08:30+00:00"
+  },
+  {
+    "pdb_id": "2VN0",
+    "url": "https://files.rcsb.org/download/2VN0.pdb",
+    "path": "2VN0/2VN0.pdb",
+    "n_bytes": 358020,
+    "sha256": "4d681f56b90e2192b9e4281730ab9b0a8ac86547012250a871257f05e233af65",
+    "retrieved_utc": "2026-12-04T05:08:30+00:00"
   }
 ]

@@ -1,0 +1,412 @@
+{
+  "config": {
+    "cpu": 4,
+    "exhaustiveness": 32,
+    "n_poses": 9,
+    "seed": 1234,
+    "site_radius": 2.5
+  },
+  "engine": {
+    "meeko": "0.8.0",
+    "numpy": "2.4.6",
+    "python": "3.11.18",
+    "rdkit": "2026.3.1",
+    "scipy": "1.17.1",
+    "vina": "1.2.7"
+  },
+  "jobs": [
+    {
+      "job_id": "3LN1__m_e4f868081d",
+      "key": "m_e4f868081d",
+      "molecule": "antipyrine__parent",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_51d3a7aac4",
+      "key": "m_51d3a7aac4",
+      "molecule": "antipyrine__reduced",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_87447023a2",
+      "key": "m_87447023a2",
+      "molecule": "antipyrine__open__diethylamine",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_856f339d03",
+      "key": "m_856f339d03",
+      "molecule": "antipyrine__closed__diethylamine__a",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_148c6b1f8e",
+      "key": "m_148c6b1f8e",
+      "molecule": "antipyrine__closed__diethylamine__b",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_81c28aa53d",
+      "key": "m_81c28aa53d",
+      "molecule": "antipyrine__open__indoline",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_ed18642556",
+      "key": "m_ed18642556",
+      "molecule": "antipyrine__closed__indoline__a",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_42d136e198",
+      "key": "m_42d136e198",
+      "molecule": "antipyrine__closed__indoline__b",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_4634330fd6",
+      "key": "m_4634330fd6",
+      "molecule": "propyphenazone__parent",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_30b68bb542",
+      "key": "m_30b68bb542",
+      "molecule": "propyphenazone__reduced",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_d0402215fe",
+      "key": "m_d0402215fe",
+      "molecule": "metamizole__parent",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_f5f88f5e0d",
+      "key": "m_f5f88f5e0d",
+      "molecule": "metamizole__reduced",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_c46887cfa2",
+      "key": "m_c46887cfa2",
+      "molecule": "phenylbutazone__parent",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_e1fddd3435",
+      "key": "m_e1fddd3435",
+      "molecule": "phenylbutazone__nor",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_6bf987c401",
+      "key": "m_6bf987c401",
+      "molecule": "phenylbutazone__open__diethylamine",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_091e8d57c9",
+      "key": "m_091e8d57c9",
+      "molecule": "phenylbutazone__closed__diethylamine__a",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_47cc4adff4",
+      "key": "m_47cc4adff4",
+      "molecule": "phenylbutazone__closed__diethylamine__b",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_e804bfb4c0",
+      "key": "m_e804bfb4c0",
+      "molecule": "phenylbutazone__open__indoline",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_06ee2dbc7b",
+      "key": "m_06ee2dbc7b",
+      "molecule": "phenylbutazone__closed__indoline__a",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_764b344d19",
+      "key": "m_764b344d19",
+      "molecule": "phenylbutazone__closed__indoline__b",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_62c235a7b2",
+      "key": "m_62c235a7b2",
+      "molecule": "oxyphenbutazone__parent",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_1aa9ea8c8d",
+      "key": "m_1aa9ea8c8d",
+      "molecule": "oxyphenbutazone__nor",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_49a4e37a1e",
+      "key": "m_49a4e37a1e",
+      "molecule": "oxyphenbutazone__open__diethylamine",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_27ea1bf44e",
+      "key": "m_27ea1bf44e",
+      "molecule": "oxyphenbutazone__closed__diethylamine__a",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_d5657d7d34",
+      "key": "m_d5657d7d34",
+      "molecule": "oxyphenbutazone__closed__diethylamine__b",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_63c8d1cbf2",
+      "key": "m_63c8d1cbf2",
+      "molecule": "oxyphenbutazone__open__indoline",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_e40c2164d5",
+      "key": "m_e40c2164d5",
+      "molecule": "oxyphenbutazone__closed__indoline__a",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "3LN1__m_d7ecd01b8e",
+      "key": "m_d7ecd01b8e",
+      "molecule": "oxyphenbutazone__closed__indoline__b",
+      "target": "3LN1"
+    },
+    {
+      "job_id": "1EQG__m_e4f868081d",
+      "key": "m_e4f868081d",
+      "molecule": "antipyrine__parent",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_51d3a7aac4",
+      "key": "m_51d3a7aac4",
+      "molecule": "antipyrine__reduced",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_87447023a2",
+      "key": "m_87447023a2",
+      "molecule": "antipyrine__open__diethylamine",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_856f339d03",
+      "key": "m_856f339d03",
+      "molecule": "antipyrine__closed__diethylamine__a",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_148c6b1f8e",
+      "key": "m_148c6b1f8e",
+      "molecule": "antipyrine__closed__diethylamine__b",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_81c28aa53d",
+      "key": "m_81c28aa53d",
+      "molecule": "antipyrine__open__indoline",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_ed18642556",
+      "key": "m_ed18642556",
+      "molecule": "antipyrine__closed__indoline__a",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_42d136e198",
+      "key": "m_42d136e198",
+      "molecule": "antipyrine__closed__indoline__b",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_4634330fd6",
+      "key": "m_4634330fd6",
+      "molecule": "propyphenazone__parent",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_30b68bb542",
+      "key": "m_30b68bb542",
+      "molecule": "propyphenazone__reduced",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_d0402215fe",
+      "key": "m_d0402215fe",
+      "molecule": "metamizole__parent",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_f5f88f5e0d",
+      "key": "m_f5f88f5e0d",
+      "molecule": "metamizole__reduced",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_c46887cfa2",
+      "key": "m_c46887cfa2",
+      "molecule": "phenylbutazone__parent",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_e1fddd3435",
+      "key": "m_e1fddd3435",
+      "molecule": "phenylbutazone__nor",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_6bf987c401",
+      "key": "m_6bf987c401",
+      "molecule": "phenylbutazone__open__diethylamine",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_091e8d57c9",
+      "key": "m_091e8d57c9",
+      "molecule": "phenylbutazone__closed__diethylamine__a",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_47cc4adff4",
+      "key": "m_47cc4adff4",
+      "molecule": "phenylbutazone__closed__diethylamine__b",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_e804bfb4c0",
+      "key": "m_e804bfb4c0",
+      "molecule": "phenylbutazone__open__indoline",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_06ee2dbc7b",
+      "key": "m_06ee2dbc7b",
+      "molecule": "phenylbutazone__closed__indoline__a",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_764b344d19",
+      "key": "m_764b344d19",
+      "molecule": "phenylbutazone__closed__indoline__b",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_62c235a7b2",
+      "key": "m_62c235a7b2",
+      "molecule": "oxyphenbutazone__parent",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_1aa9ea8c8d",
+      "key": "m_1aa9ea8c8d",
+      "molecule": "oxyphenbutazone__nor",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_49a4e37a1e",
+      "key": "m_49a4e37a1e",
+      "molecule": "oxyphenbutazone__open__diethylamine",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_27ea1bf44e",
+      "key": "m_27ea1bf44e",
+      "molecule": "oxyphenbutazone__closed__diethylamine__a",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_d5657d7d34",
+      "key": "m_d5657d7d34",
+      "molecule": "oxyphenbutazone__closed__diethylamine__b",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_63c8d1cbf2",
+      "key": "m_63c8d1cbf2",
+      "molecule": "oxyphenbutazone__open__indoline",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_e40c2164d5",
+      "key": "m_e40c2164d5",
+      "molecule": "oxyphenbutazone__closed__indoline__a",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1EQG__m_d7ecd01b8e",
+      "key": "m_d7ecd01b8e",
+      "molecule": "oxyphenbutazone__closed__indoline__b",
+      "target": "1EQG"
+    },
+    {
+      "job_id": "1OG5__m_51d3a7aac4",
+      "key": "m_51d3a7aac4",
+      "molecule": "antipyrine__reduced",
+      "target": "1OG5"
+    },
+    {
+      "job_id": "1OG5__m_87447023a2",
+      "key": "m_87447023a2",
+      "molecule": "antipyrine__open__diethylamine",
+      "target": "1OG5"
+    },
+    {
+      "job_id": "1OG5__m_856f339d03",
+      "key": "m_856f339d03",
+      "molecule": "antipyrine__closed__diethylamine__a",
+      "target": "1OG5"
+    },
+    {
+      "job_id": "1OG5__m_148c6b1f8e",
+      "key": "m_148c6b1f8e",
+      "molecule": "antipyrine__closed__diethylamine__b",
+      "target": "1OG5"
+    },
+    {
+      "job_id": "1OG5__m_81c28aa53d",
+      "key": "m_81c28aa53d",
+      "molecule": "antipyrine__open__indoline",
+      "target": "1OG5"
+    },
+    {
+      "job_id": "1OG5__m_ed18642556",
+      "key": "m_ed18642556",
+      "molecule": "antipyrine__closed__indoline__a",
+      "target": "1OG5"
+    },
+    {
+      "job_id": "1OG5__m_42d136e198",
+      "key": "m_42d136e198",
+      "molecule": "antipyrine__closed__indoline__b",
+      "target": "1OG5"
+    },
+    {
+      "job_id": "1OG5__m_0362917592",
+      "key": "m_0362917592",
+      "molecule": "aminophenazone__parent",
+      "target": "1OG5"
+    },
+    {
+      "job_id": "1OG5__m_64b9f7a0ae",
+      "key": "m_64b9f7a0ae",
+      "molecule": "aminophenazone__reduced",
+      "target": "1OG5"
+    }
+  ],
+  "n_molecules": 30,
+  "run": "stage5",
+  "updated_utc": "2026-12-04T04:56:02+00:00"
+}

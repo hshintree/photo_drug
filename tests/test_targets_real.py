@@ -14,10 +14,12 @@ from tests.paths import PDB_DIR, ROOT
 TARGETS = {t.pdb_id: t for t in load_targets(ROOT / "configs" / "targets.yaml")}
 
 # Heavy-atom counts of the pocket ligands, read from the files (scripts/inspect_pdb.py).
-LIGAND_ATOMS = {"1EQG": 15, "3LN1": 26, "1OG5": 23, "2BXD": 23, "1SA0": 30}
+LIGAND_ATOMS = {"1EQG": 15, "3LN1": 26, "1OG5": 23, "2BXD": 23, "7ZUB": 20, "2VN0": 31}
 # Protein residues per receptor chain in the raw files.
-EXPECTED_RESIDUES = {"1EQG": 551, "3LN1": 552, "1OG5": 461, "2BXD": 578, "1SA0": 427 + 419}
-KEPT_HETERO = {"1EQG": set(), "3LN1": set(), "1OG5": {"HEC"}, "2BXD": set(), "1SA0": set()}
+EXPECTED_RESIDUES = {"1EQG": 551, "3LN1": 552, "1OG5": 461, "2BXD": 578, "7ZUB": 157, "2VN0": 464}
+KEPT_HETERO = {
+    "1EQG": set(), "3LN1": set(), "1OG5": {"HEC"}, "2BXD": set(), "7ZUB": set(), "2VN0": {"HEM"},
+}  # fmt: skip
 
 pytestmark = pytest.mark.skipif(
     not all(pdb_path(PDB_DIR, i).exists() for i in TARGETS), reason="PDB files not fetched"
@@ -64,15 +66,6 @@ def test_pocket_is_sane(prepared):
     assert len(pocket.contact_residues) >= 10
 
 
-def test_tubulin_pocket_spans_both_chains_of_the_interface(prepared):
+def test_every_pocket_comes_from_a_single_chain(prepared):
     target, _, _, _, pocket = prepared
-    if target.pdb_id != "1SA0":
-        pytest.skip("tubulin only")
-    assert {chain for chain, _, _ in pocket.contact_residues} == {"A", "B"}
-
-
-def test_other_pockets_come_from_a_single_chain(prepared):
-    target, _, _, _, pocket = prepared
-    if target.pdb_id == "1SA0":
-        pytest.skip("tubulin spans two chains")
     assert {chain for chain, _, _ in pocket.contact_residues} == {target.pocket_ligand.chain}
