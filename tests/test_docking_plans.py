@@ -8,9 +8,14 @@ from photodrug.docking.jobs import distinct_molecules, plan_jobs
 from photodrug.docking.plans import (
     FALLBACK_SECONDS,
     DrugSites,
+    check_run_seed,
     estimate_hours,
     load_drug_sites,
+    load_replicates,
+    measured_seconds,
     plan_for,
+    replicate_run_dir,
+    select_jobs,
     sites_for,
 )
 from photodrug.targets.config import load_targets
@@ -177,3 +182,92 @@ def test_estimate_uses_probe_numbers_then_measured_ones_and_skips_finished_jobs(
     assert hours == pytest.approx(10.0 / 3600)
     assert notes["dasa"] == "measured in this run"
     assert estimate_hours(plan_jobs([dasa], ["3LN1"]), tmp_path, by_id)[0] == 0.0  # already done
+
+
+# --- seed replicates ----------------------------------------------------------------------------
+
+
+@needs_ligands
+def test_select_jobs_keeps_the_named_pairs_in_plan_order(panel, drug_sites, molecules):
+    jobs = plan_for("targeted", molecules, panel, drug_sites, SITES)
+    selection = {
+        "1EQG": ["oxyphenbutazone__parent", "phenylbutazone__parent"],
+        "3LN1": ["phenylbutazone__parent"],
+    }
+    chosen = select_jobs(jobs, selection)
+    assert [(j.target, j.molecule.name) for j in chosen] == [
+        (
+            "3LN1",
+            "phenylbutazone__parent",
+        ),  # plan order: target-major, then the plan's molecule order
+        ("1EQG", "phenylbutazone__parent"),
+        ("1EQG", "oxyphenbutazone__parent"),
+    ]
+
+
+@needs_ligands
+def test_select_jobs_refuses_a_typo_or_a_pair_the_plan_does_not_dock(panel, drug_sites, molecules):
+    jobs = plan_for("targeted", molecules, panel, drug_sites, SITES)
+    with pytest.raises(ValueError, match="2BXD:phenylbutazone__parent"):
+        select_jobs(jobs, {"2BXD": ["phenylbutazone__parent"]})  # albumin is not its target
+    with pytest.raises(ValueError, match="3LN1:phenylbutazone__prent"):
+        select_jobs(jobs, {"3LN1": ["phenylbutazone__prent", "phenylbutazone__parent"]})
+
+
+@needs_ligands
+def test_the_committed_replicate_list_resolves_against_the_real_plan(panel, drug_sites, molecules):
+    replicates = load_replicates(ROOT / "configs" / "seed_replicates.yaml", base_seed=1234)
+    jobs = plan_for("targeted", molecules, panel, drug_sites, SITES)
+    chosen = select_jobs(jobs, replicates.selection)
+    assert len(chosen) == sum(len(v) for v in replicates.selection.values()) == 29
+    assert len(replicates.seeds) >= 2  # one extra seed cannot give a spread
+
+
+def write_replicates(tmp_path, text):
+    path = tmp_path / "replicates.yaml"
+    path.write_text(text)
+    return path
+
+
+def test_load_replicates_checks_seeds_and_molecules(tmp_path):
+    good = write_replicates(tmp_path, "seeds: [1, 2]\nsites:\n  3LN1: [a, b]\n")
+    assert load_replicates(good, base_seed=1234).seeds == (1, 2)
+    assert load_replicates(good).selection == {"3LN1": ("a", "b")}
+    with pytest.raises(ValueError, match="listed twice"):
+        load_replicates(write_replicates(tmp_path, "seeds: [1, 1]\nsites: {3LN1: [a]}\n"))
+    with pytest.raises(ValueError, match="base run"):
+        load_replicates(write_replicates(tmp_path, "seeds: [1234, 2]\nsites: {3LN1: [a]}\n"), 1234)
+    with pytest.raises(ValueError, match="listed twice under 3LN1"):
+        load_replicates(write_replicates(tmp_path, "seeds: [1]\nsites: {3LN1: [a, a]}\n"))
+
+
+def test_each_replicate_seed_gets_its_own_folder_next_to_the_base_run(tmp_path):
+    base = tmp_path / "docking" / "stage5"
+    assert replicate_run_dir(base, 2718) == tmp_path / "docking" / "stage5_seed2718"
+    assert replicate_run_dir(base, 3141) != replicate_run_dir(base, 2718)
+
+
+def test_a_folder_made_with_another_seed_is_refused_but_a_new_or_matching_one_is_not(tmp_path):
+    run = tmp_path / "stage5"
+    check_run_seed(run, 1234)  # nothing there yet
+    (run).mkdir()
+    (run / "config.json").write_text(json.dumps({"config": {"seed": 1234}}))
+    check_run_seed(run, 1234)  # resuming the same run is fine
+    with pytest.raises(ValueError, match="made with seed 1234, not 2718"):
+        check_run_seed(run, 2718)  # would overwrite the base run's results
+
+
+def test_measured_seconds_adds_finished_jobs_and_counts_the_rest(tmp_path, panel, drug_sites):
+    molecules = [
+        m for m in distinct_molecules(panel, CONFORMERS) if m.name.startswith("phenylbutazone")
+    ][:3]
+    jobs = plan_jobs(molecules, ["3LN1"])
+    (tmp_path / "jobs").mkdir()
+    for job, seconds, state in zip(
+        jobs, (10.0, 5.5, 99.0), ("done", "done", "failed"), strict=True
+    ):
+        record = {"status": state, "seconds": seconds}
+        (tmp_path / "jobs" / f"{job.job_id}.json").write_text(json.dumps(record))
+    assert measured_seconds(jobs[:2], tmp_path) == (15.5, 0)
+    assert measured_seconds(jobs, tmp_path) == (15.5, 1)  # a failed job is not timing to rely on
+    assert measured_seconds(jobs, tmp_path / "nothing") == (0.0, 3)

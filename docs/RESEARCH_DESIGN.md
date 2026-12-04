@@ -430,8 +430,77 @@ legend or direct labels as well); gray is the neutral reference.
    near 0.30, the parents near 0.40.
 5. `results_5_controls.png` - how well each protein's native ligand was recovered: five of six at the
    top rank, CYP2C8 at rank 3.
-After the literature sweep finishes, `--basis all` adds albumin, AHR and CYP2C8 panels to figures 1,
-3 and 4. Figure 2 stays on the brief's three proteins, since a scatter takes at most three hues.
+`--basis all` (used for the committed figures once the sweep finished) adds albumin, AHR and CYP2C8 panels
+to figures 1, 3 and 4. Figure 2 stays on the brief's three proteins, since a scatter takes at most three
+hues.
+
+## Stage 5 results: the literature-guess sweep (edaravone and eltrombopag; 32 dockings, all finished)
+
+These two drugs had no target in the brief, so each was docked into proteins chosen from the
+literature (`literature_targets` in `configs/drug_targets.yaml`, with the evidence string for each).
+They are guesses about where the drug might bind, so they carry less weight than the brief's targets.
+Same scoring, same seed (1234), same thresholds. CYP2C8 is the weakest: its redocking control put the
+native pose at rank 3, 6.1 A off at rank 1 (best 1.4 A), so its in-site counts are lower confidence.
+
+| Protein | Drug | Donor | Parent | Open DASA (in-site poses, core from parent's) | Closed DASA (better enantiomer, in-site poses) |
+|---|---|---|---|---|---|
+| albumin (2BXD) | edaravone | diethylamine | -6.57 | -8.21 (7, 0.8 A) | -8.72 (7) |
+| albumin | edaravone | indoline | -6.57 | -10.06 (7, 4.8 A) | -9.75 (4) |
+| albumin | eltrombopag | diethylamine | -10.32 | -7.94 (4, 2.3 A) | -8.32 (4) |
+| albumin | eltrombopag | indoline | -10.32 | -9.69 (7, 2.3 A) | -9.48 (2) |
+| AHR (7ZUB) | edaravone | diethylamine | -7.60 | -9.15 (4, 3.4 A) | -8.77 (8) |
+| AHR | edaravone | indoline | -7.60 | -7.88 (2, 4.2 A) | -9.68 (4) |
+| CYP2C8 (2VN0) | eltrombopag | diethylamine | -10.61 | -7.71 (2, 3.2 A) | -8.62 (9) |
+| CYP2C8 | eltrombopag | indoline | -10.61 | -8.49 (4, 3.8 A) | -11.96 (7) |
+
+**What it shows.**
+1. *The closed form never releases here.* In all eight protein-and-donor pairs it keeps 2-9 of 9 poses
+   in the site, and in five of the eight it scores better than the open form; in the other three it is
+   within 0.4 kcal/mol. These three sites are large (albumin's drug site, AHR's PAS-B pocket, CYP2C8's
+   cavity), which matches the CYP2C9 result and contrasts with the narrow COX channels.
+2. *Eltrombopag does not keep its binding.* Its parent is a strong, large (33 heavy atoms) binder, and
+   its open DASA scores 0.6-2.9 kcal/mol weaker in every protein, always in a different mode (core 2.3-3.8 A).
+3. *Edaravone looks better than it is.* One pair does match the parent's mode, edaravone with
+   diethylamine in albumin (core 0.8 A, 1.6 kcal/mol tighter than the parent). But edaravone is tiny (13
+   heavy atoms, efficiency 0.51-0.58) and these sites are big, so a molecule more than twice its size
+   scores better almost regardless of how it binds; ligand efficiency falls to 0.28-0.38. This is a
+   statement about size, not about retained binding, and AHR is a long shot to begin with (edaravone's
+   AHR link is a literature suggestion, and its parent scores -7.6 against -12.7 for the native ligand).
+4. So the sweep adds no clear positive lead. The COX-2 results for the phenylbutazone and
+   oxyphenbutazone scaffolds remain the only ones where an open DASA keeps both the site and the
+   parent's mode.
+
+## Seed replicates: how far a score moves by chance (planned, not yet run)
+
+The base run used one seed (1234), so nothing yet says how much a score or a pose count moves when the
+search is restarted. The differences that carry the COX-2 lead are a few tenths of a kcal/mol, which
+may be inside that spread. `configs/seed_replicates.yaml` lists the dockings that conclusions lean on,
+29 per seed, repeated with seeds 2718 and 3141 (three seeds in all, so each molecule and protein has
+three scores). `scripts/dock_panel.py --replicates configs/seed_replicates.yaml` runs them, each seed in
+its own folder (`results/docking/stage5_seed<seed>`); the base run is never touched, and a guard refuses
+to run a different seed into a folder that holds results from another one. About 21 minutes per seed
+(timed from the base run).
+
+| Site | Molecules | Why |
+|---|---|---|
+| COX-2 (16) | phenylbutazone and oxyphenbutazone: parent, nor analog, both open DASAs, all four closed enantiomers | the lead: open DASA matches the parent and the closed forms have no pose in the site |
+| COX-1 (2) | the same two parents | they put no pose in the site, so their DASAs have no baseline |
+| CYP2C9 (7) | aminophenazone, and the saturated-antipyrine DASA open and closed (both donors) | the contrast: the closed form stays and scores better |
+| albumin (4) | edaravone, its diethylamine open and both closed forms | the one sweep pair matching the parent's mode, possibly only because of size |
+
+Left out on purpose: the saturated-antipyrine DASA in the COX channels (a different mode, no claim
+depends on it), eltrombopag everywhere (weaker than the parent regardless), edaravone in AHR and with
+indoline. A tenth of a kcal/mol cannot change what is said about them.
+
+**What will be reported, fixed before the data are in.** The standard deviation of the best score over
+the three seeds for each docking, and the pooled value across all 29; the range of in-site pose counts
+(does "0 of 9" stay 0?); and whether each lead's retention verdict is the same under every seed. A
+parent-to-DASA gap smaller than twice the pooled spread is called a tie, not an advantage or a
+disadvantage. A verdict that changes with the seed is reported as unstable.
+
+**What it cannot show.** This measures only the search's randomness at a fixed receptor, ligand state
+and scoring function. It says nothing about whether the scoring function is right (no electrostatics,
+rigid receptor, fixed protonation), so a small spread would not make a score accurate.
 
 ## How the score works, and what it cannot see
 

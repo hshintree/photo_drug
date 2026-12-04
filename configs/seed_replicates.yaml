@@ -1,0 +1,63 @@
+# Seed replicates: the dockings repeated with other seeds, to measure how far a Vina score and an
+# in-site pose count move by chance (the search is stochastic) so that the differences in the
+# retention table can be judged against it. The base run used seed 1234.
+#
+# Run it with:  scripts/dock_panel.py --replicates configs/seed_replicates.yaml
+# Each seed gets its own folder (results/docking/stage5_seed<seed>); the base run is never touched.
+#
+# This is only the dockings that our conclusions lean on, 29 per seed, about 21 minutes each
+# (timed from the base run). Names are molecule labels as printed by `dock_panel.py --dry-run`.
+# Not repeated: the saturated-antipyrine DASA in COX-2/COX-1 (a different binding mode, not a
+# lead), the other COX-1 molecules, eltrombopag anywhere, edaravone in AHR and with indoline.
+# Those do not carry a claim that a few tenths of a kcal/mol could change.
+
+seeds: [2718, 3141]
+
+sites:
+  # COX-2: the lead. The phenylbutazone-nor and oxyphenbutazone-nor open DASAs sit within about
+  # 0.5 kcal/mol of the parent in the same mode, and no closed form has a pose in the site. Needs
+  # the parent, the nor analog (the yardstick for how far removing the butyl group moves the core),
+  # both open forms, and all four closed enantiomers (is "0 of 9 poses" stable?).
+  3LN1:
+    - phenylbutazone__parent
+    - phenylbutazone__nor
+    - phenylbutazone__open__diethylamine
+    - phenylbutazone__closed__diethylamine__a
+    - phenylbutazone__closed__diethylamine__b
+    - phenylbutazone__open__indoline
+    - phenylbutazone__closed__indoline__a
+    - phenylbutazone__closed__indoline__b
+    - oxyphenbutazone__parent
+    - oxyphenbutazone__nor
+    - oxyphenbutazone__open__diethylamine
+    - oxyphenbutazone__closed__diethylamine__a
+    - oxyphenbutazone__closed__diethylamine__b
+    - oxyphenbutazone__open__indoline
+    - oxyphenbutazone__closed__indoline__a
+    - oxyphenbutazone__closed__indoline__b
+
+  # COX-1: only the two parents. Neither put a pose in the site, so their DASAs have no baseline;
+  # if a different seed finds one, the comparison changes.
+  1EQG:
+    - phenylbutazone__parent
+    - oxyphenbutazone__parent
+
+  # CYP2C9: the contrast case. The closed form stays and scores better than the open form, which
+  # is what makes release depend on the pocket. The saturated-antipyrine DASA is labelled by its
+  # first species (antipyrine); aminophenazone is the one drug docked here.
+  1OG5:
+    - aminophenazone__parent
+    - antipyrine__open__diethylamine
+    - antipyrine__closed__diethylamine__a
+    - antipyrine__closed__diethylamine__b
+    - antipyrine__open__indoline
+    - antipyrine__closed__indoline__a
+    - antipyrine__closed__indoline__b
+
+  # Albumin: the one sweep pair that matches its parent's mode (edaravone with diethylamine,
+  # 0.8 A from the parent's core, 1.6 kcal/mol tighter), which size alone may explain.
+  2BXD:
+    - edaravone__parent
+    - edaravone__open__diethylamine
+    - edaravone__closed__diethylamine__a
+    - edaravone__closed__diethylamine__b

@@ -256,3 +256,20 @@ for COX-1; it is now measured from the parent's best in-site pose and is blank w
 
 Still to do: the 32-docking literature sweep is running (then regenerate with `--basis all`), then a
 seed replicate on a small sample to estimate noise, then decoys (needs a download decision).
+
+## Stage 5: literature-guess sweep finished (2026-12-03)
+
+All 97 dockings are done, none failed (65 for the brief's targets, 32 for edaravone and eltrombopag in
+albumin, AHR and CYP2C8). Reran `scripts/summarize_docking.py` and `scripts/analyze_retention.py`, and
+regenerated the figures with `--basis all`. Details are in RESEARCH_DESIGN.md.
+
+Result: no closed form releases in any of the three sweep proteins (all keep 2-9 of 9 poses in the site,
+five of eight score better than the open form); eltrombopag's open forms are weaker than the parent in
+every protein and bind differently; edaravone's apparent gains (e.g. 1.6 kcal/mol in albumin, same mode)
+come from a 13-atom parent in a large pocket, so they mainly reflect size.
+
+What surprised me: how consistently the closed form does well in large pockets. Together with CYP2C9,
+that makes four large sites where it stays, against the two narrow COX channels where it leaves.
+
+Not yet done: seed replicates on a small sample to estimate noise (the sample list needs the user's
+approval), decoy baseline (needs a download decision).

@@ -79,6 +79,73 @@ def plan_for(
     ]
 
 
+@dataclass(frozen=True)
+class Replicates:
+    """Dockings to repeat with other seeds, to see how far a score moves by chance alone."""
+
+    seeds: tuple[int, ...]
+    selection: Mapping[str, tuple[str, ...]]  # {site: molecule names}
+
+
+def load_replicates(path: Path, base_seed: int | None = None) -> Replicates:
+    config = yaml.safe_load(path.read_text())
+    seeds = tuple(int(s) for s in config["seeds"])
+    if len(set(seeds)) != len(seeds):
+        raise ValueError(f"{path}: a seed is listed twice")
+    if base_seed in seeds:
+        raise ValueError(f"{path}: seed {base_seed} is the base run's; replicates need other seeds")
+    selection = {str(site): tuple(names) for site, names in config["sites"].items()}
+    for site, names in selection.items():
+        if len(set(names)) != len(names):
+            raise ValueError(f"{path}: a molecule is listed twice under {site}")
+    return Replicates(seeds, selection)
+
+
+def select_jobs(jobs: Sequence[Job], selection: Mapping[str, Sequence[str]]) -> list[Job]:
+    """The jobs named in ``selection`` ({site: molecule names}), in plan order.
+
+    Every named pair must be among ``jobs``: a typo, or a molecule the plan never docks into that
+    site, raises instead of quietly shrinking the sample.
+    """
+    wanted = {(site, name) for site, names in selection.items() for name in names}
+    chosen = [j for j in jobs if (j.target, j.molecule.name) in wanted]
+    missing = wanted - {(j.target, j.molecule.name) for j in chosen}
+    if missing:
+        raise ValueError("not in the plan: " + ", ".join(f"{s}:{n}" for s, n in sorted(missing)))
+    return chosen
+
+
+def replicate_run_dir(base: Path, seed: int) -> Path:
+    """Folder for a replicate run: its own, never the base run's."""
+    return base.with_name(f"{base.name}_seed{seed}")
+
+
+def check_run_seed(run_dir: Path, seed: int) -> None:
+    """Refuse to reuse a run folder that holds results made with another seed.
+
+    A different seed changes every job's fingerprint, so docking into that folder would redo and
+    overwrite what it already holds.
+    """
+    plan = read_json(run_dir / "config.json")
+    if plan and plan["config"]["seed"] != seed:
+        raise ValueError(
+            f"{run_dir.name} holds results made with seed {plan['config']['seed']}, not {seed}; "
+            "use a different --run name (or --replicates, which makes one per seed)"
+        )
+
+
+def measured_seconds(jobs: Sequence[Job], run_dir: Path) -> tuple[float, int]:
+    """Seconds the jobs took in a finished run, and how many of them that run has no result for."""
+    seconds, missing = 0.0, 0
+    for job in jobs:
+        result = read_json(run_dir / "jobs" / f"{job.job_id}.json")
+        if result and result["status"] == "done":
+            seconds += result["seconds"]
+        else:
+            missing += 1
+    return seconds, missing
+
+
 def _is_dasa(species_ids: Sequence[str], species_by_id: Mapping[str, Species]) -> bool:
     return any(species_by_id[sid].role in (Role.OPEN, Role.CLOSED) for sid in species_ids)
 
